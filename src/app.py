@@ -50,3 +50,6 @@ if(submitted):
     for i, item in enumerate(questionnaire, start=1):
       with st.expander(f"Q{i}. {item.question}"):
         st.markdown(item.answer)
+        with st.expander("Explanation.."):
+          st.markdown(item.detailed_explanation)
+          st.markdown(f":yellow-background[Example: {item.example}]")
