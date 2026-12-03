@@ -1,17 +1,42 @@
+import os
+from pydantic import BaseModel
 import streamlit as st;
 
-st.title("Interview Questions App")
-st.caption("Helps you prepare questions based on your role")
+from openai import OpenAI;
+from dotenv import load_dotenv
 
-st.sidebar.header("Enter Job Details");
-job_title=st.sidebar.text_input("Job Title")
-seniority=st.sidebar.selectbox("Seniority level", ["Junior","Mid-Senior", "Senior"])
-submitted=st.sidebar.button("Submit")
+load_dotenv()
+
+api_key=os.getenv("OPENROUTER_API_KEY")
+if(not api_key):
+  st.error("Missing OPENROUTER_API_KEY. Store it in you .env file")
+  st.stop()
+
+
+client=OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
+
+def get_interview_questions(job_title, seniority):
+  return client.chat.completions.parse(
+    model="openai/gpt-5.4-mini",
+    messages=[
+      {"role":"system", "content": "You are an expert in interview process and can ask questions covering basics and advanced knowledge on any topic. " },
+      {"role":"user","content":f"Job title {job_title} Seniority Level: {seniority}\n Get 5 interview questions along with comprehensive answers" }
+    ]
+  )
+
+st.title("Interview Preparation App")
+st.caption("Prepare yourself to questions based on your role")
+
+with st.sidebar.form("request_form",width="stretch"):
+  st.header("Enter Job Details")
+  job_title = st.text_input("Job Title")
+  seniority=st.selectbox("Seniority level", ["Junior","Mid-Senior", "Senior"])
+  submitted=st.form_submit_button("Submit")
 
 if(submitted):
   if(not job_title.strip()):
     st.warning("Please enter a job title.")
   else:
-    st.write(" Job title: ", job_title)
-    st.write(" Job Seniority: ", seniority)
-    
+    with st.spinner("Generating questions ... "):
+      response= get_interview_questions(job_title,seniority)
+    st.markdown(response.choices[0].message.content)
