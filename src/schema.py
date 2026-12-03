@@ -1,3 +1,5 @@
+from typing import TypedDict
+
 from pydantic import BaseModel, Field
 from prompts import fields as fieldPrompts
 
@@ -9,3 +11,7 @@ class Questionnaire (BaseModel):
 
 class QuestionnaireList(BaseModel):
   questions: list[Questionnaire]
+
+class OpenAICompletionsMessage(TypedDict):
+  role: str
+  content: str
