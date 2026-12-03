@@ -12,6 +12,12 @@ if(not api_key):
   st.error("Missing OPENROUTER_API_KEY. Store it in you .env file")
   st.stop()
 
+class Questionnaire (BaseModel):
+  question: str
+  answer: str
+
+class QuestionnaireList(BaseModel):
+  questions: list[Questionnaire]
 
 client=OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
@@ -21,7 +27,8 @@ def get_interview_questions(job_title, seniority):
     messages=[
       {"role":"system", "content": "You are an expert in interview process and can ask questions covering basics and advanced knowledge on any topic. " },
       {"role":"user","content":f"Job title {job_title} Seniority Level: {seniority}\n Get 5 interview questions along with comprehensive answers" }
-    ]
+    ],
+    response_format=QuestionnaireList
   )
 
 st.title("Interview Preparation App")
@@ -39,4 +46,7 @@ if(submitted):
   else:
     with st.spinner("Generating questions ... "):
       response= get_interview_questions(job_title,seniority)
-    st.markdown(response.choices[0].message.content)
+    questionnaire = response.choices[0].message.parsed.questions
+    for i, item in enumerate(questionnaire, start=1):
+      with st.expander(f"Q{i}. {item.question}"):
+        st.markdown(item.answer)
