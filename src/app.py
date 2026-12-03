@@ -1,9 +1,13 @@
 import os
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 import streamlit as st;
 
 from openai import OpenAI;
 from dotenv import load_dotenv
+
+from prompts.system import SYSTEM_PROMPT
+from prompts.user import build_user_prompt
+from prompts import fields as fieldPrompts
 
 load_dotenv()
 
@@ -14,7 +18,9 @@ if(not api_key):
 
 class Questionnaire (BaseModel):
   question: str
-  answer: str
+  answer: str = Field(description=fieldPrompts.ANSWER_FORMAT)
+  example: str = Field(description=fieldPrompts.EXAMPLE_FORMAT)
+  detailed_explanation: str = Field(description=fieldPrompts.DETAILED_EXPLANATION_FORMAT)
 
 class QuestionnaireList(BaseModel):
   questions: list[Questionnaire]
@@ -25,8 +31,8 @@ def get_interview_questions(job_title, seniority):
   return client.chat.completions.parse(
     model="openai/gpt-5.4-mini",
     messages=[
-      {"role":"system", "content": "You are an expert in interview process and can ask questions covering basics and advanced knowledge on any topic. " },
-      {"role":"user","content":f"Job title {job_title} Seniority Level: {seniority}\n Get 5 interview questions along with comprehensive answers" }
+      {"role":"system", "content": SYSTEM_PROMPT},
+      {"role":"user", "content": build_user_prompt(job_title, seniority)}
     ],
     response_format=QuestionnaireList
   )
