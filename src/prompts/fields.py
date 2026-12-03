@@ -9,6 +9,7 @@ EXAMPLE_FORMAT = (
 )
 
 DETAILED_EXPLANATION_FORMAT = (
-  "A deeper explanation of the answer. Do not include an example here and do not "
-  "use labels such as 'Explanation:' or 'Example:'."
+  "A deeper explanation of the answer. Do not repeat the answer again in this section."
+  "Simplify the explanation as much as possible. "
+  "Do not include an example here and do not use labels such as 'Explanation:' or 'Example:'."
 )

@@ -10,7 +10,7 @@ def generate_interview_questions_prompt(job_title, seniority) -> list[OpenAIComp
 
 def add_assistant_reply(messages: list[OpenAICompletionsMessage], questions) -> list[OpenAICompletionsMessage]:
   """Add the questions the model returned, so it remembers them in the next request."""
-  reply = QuestionnaireList(questions).model_dump_json()
+  reply = QuestionnaireList(questions=questions).model_dump_json()
   return messages + [{"role": "assistant", "content": reply}]
 
 def generate_more_questions_prompt(messages: list[OpenAICompletionsMessage]) -> list[OpenAICompletionsMessage]:
