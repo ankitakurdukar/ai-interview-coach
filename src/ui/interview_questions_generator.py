@@ -5,12 +5,6 @@ from ui.job_details_form import render_form
 from ui.generated_questions import render_questions
 import prompts.openai as openAIPrompts
 
-# st.session_state survives reruns; plain variables are reset on every click.
-if "questions" not in st.session_state:
-  st.session_state.questions = []
-  st.session_state.messages = []
-
-
 def fetch_questions(messages):
   """Ask the model for questions. Saves the conversation and returns the new questions."""
   with st.spinner("Generating questions ... "):
@@ -24,19 +18,24 @@ def fetch_questions(messages):
   return new_questions
 
 
-def main():
-  st.title("Interview Questions")
-  st.caption("Prepare yourself to questions based on your role")
-  # 1. Submit: start a new conversation for this role.
-  job_details = render_form()
-  if job_details:
-    job_title, seniority = job_details
-    messages = openAIPrompts.generate_interview_questions_prompt(job_title, seniority)
-    st.session_state.questions = fetch_questions(messages)
+def render_question_generator():
+  # st.session_state survives reruns; plain variables are reset on every click.
+  if "questions" not in st.session_state:
+    st.session_state.questions = []
+    st.session_state.messages = []
 
-  # 2. Always draw from session state, so questions survive button clicks.
-  if st.session_state.questions:
-    with st.form(key="get_questions_form"):
+  with st.form(key="questions_list_form"):
+    st.header("Interview Questions")
+    st.write("Prepare yourself to questions based on your role")
+    # 1. Submit: start a new conversation for this role.
+    job_details = render_form()
+    if job_details:
+      job_title, seniority = job_details
+      messages = openAIPrompts.generate_interview_questions_prompt(job_title, seniority)
+      st.session_state.questions = fetch_questions(messages)
+
+    # 2. Always draw from session state, so questions survive button clicks.
+    if st.session_state.questions:
       render_questions(st.session_state.questions)
 
       # 3. Load more: continue the saved conversation and add the new questions.
