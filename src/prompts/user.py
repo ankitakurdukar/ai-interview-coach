@@ -6,5 +6,5 @@ def build_interview_questions_prompt(job_title, seniority):
 
 LOAD_MORE_QUESTIONS_PROMPT =(
   "Get 5 more interview questions for the same role along with comprehensive answers. "
-  "Do not repeat your questions."
+  "Do not repeat your questions. "
 )

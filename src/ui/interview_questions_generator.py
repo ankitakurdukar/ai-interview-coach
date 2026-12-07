@@ -24,22 +24,30 @@ def render_question_generator():
     st.session_state.questions = []
     st.session_state.messages = []
 
-  with st.form(key="questions_list_form"):
-    st.header("Interview Questions")
-    st.write("Prepare yourself to questions based on your role")
-    # 1. Submit: start a new conversation for this role.
-    job_details = render_form()
-    if job_details:
-      job_title, seniority = job_details
-      messages = openAIPrompts.generate_interview_questions_prompt(job_title, seniority)
-      st.session_state.questions = fetch_questions(messages)
+  # 1. Submit: start a new conversation for this role.
+  job_details = render_form()
+  if job_details:
+    job_title, seniority = job_details
+    # Keep the role in session state so the caption survives reruns.
+    st.session_state.job_title = job_title
+    st.session_state.seniority = seniority
+    messages = openAIPrompts.get_interview_questions_completion_messages(job_title, seniority)
+    st.session_state.questions = fetch_questions(messages)
 
-    # 2. Always draw from session state, so questions survive button clicks.
-    if st.session_state.questions:
-      render_questions(st.session_state.questions)
+  st.title("Interview questions")
 
-      # 3. Load more: continue the saved conversation and add the new questions.
-      if st.form_submit_button("Generate New Questions"):
-        messages = openAIPrompts.generate_more_questions_prompt(st.session_state.messages)
-        st.session_state.questions = st.session_state.questions + fetch_questions(messages)
-        st.rerun()
+  if not st.session_state.questions:
+    st.info("👈 Enter a job title and seniority in the sidebar to get started.")
+  # 2. Always draw from session state, so questions survive button clicks.
+  else:
+    st.caption(
+      f"{st.session_state.seniority} · {st.session_state.job_title} · "
+      f"{len(st.session_state.questions)} questions"
+    )
+    render_questions(st.session_state.questions)
+
+    # 3. Load more: continue the saved conversation and add the new questions.
+    if st.button("Load 5 more questions", icon="➕"):
+      messages = openAIPrompts.generate_more_questions_prompt(st.session_state.messages)
+      st.session_state.questions = st.session_state.questions + fetch_questions(messages)
+      st.rerun()
