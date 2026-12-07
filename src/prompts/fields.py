@@ -13,3 +13,13 @@ DETAILED_EXPLANATION_FORMAT = (
   "Simplify the explanation as much as possible. "
   "Do not include an example here and do not use labels such as 'Explanation:' or 'Example:'."
 )
+
+WHY_ASK_FORMAT = (
+  "A short explanation of why this question is important to ask the interviewer. "
+  "Do not include an example here and do not use labels such as 'Explanation:' or 'Example:'."
+)
+
+WHAT_TO_LISTEN_FOR_FORMAT = (
+  "A short explanation of what to listen for in the answer. "
+  "Do not include an example here and do not use labels such as 'Explanation:' or 'Example:'."
+)
