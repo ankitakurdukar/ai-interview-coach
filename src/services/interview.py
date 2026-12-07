@@ -1,12 +1,18 @@
 from schema import QuestionsToCandidateList, QuestionsToInterviewerList
 from services.llm_client import get_client
 import config
+import streamlit as st
 
 def get_completion(messages, response_format):
   response= get_client().chat.completions.parse(
     model= config.OPENAI_MODEL_NAME,
     messages=messages,
-    response_format=response_format
+    response_format=response_format,
+    extra_body={
+      "reasoning": {"effort": st.session_state.reasoning_effort},
+      "verbosity": st.session_state.verbosity,
+      "provider": {"require_parameters": True},
+    },
   )
   return response
 

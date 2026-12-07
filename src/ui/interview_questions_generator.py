@@ -38,16 +38,17 @@ def render_question_generator():
   # 1. Submit: start a new conversation for this role.
   job_details = render_form()
   if job_details:
-    type_of_request, job_title, seniority = job_details
+    type_of_request, job_title, seniority, prompt_type = job_details
     # Keep the role in session state so the caption survives reruns.
     st.session_state.job_title = job_title
     st.session_state.seniority = seniority
-    
+    st.session_state.prompt_type = prompt_type
+
     st.session_state.type_of_request = type_of_request
     if type_of_request == "to_interviewer":
-      messages = openAIPrompts.get_questions_to_interviewer_completion_messages(job_title, seniority)
+      messages = openAIPrompts.get_questions_to_interviewer_completion_messages(job_title, seniority, prompt_type)
     else:
-      messages = openAIPrompts.get_interview_questions_completion_messages(job_title, seniority)
+      messages = openAIPrompts.get_interview_questions_completion_messages(job_title, seniority, prompt_type)
     st.session_state.questions = fetch_questions(messages)
     # A new role starts a fresh list, so there are no earlier questions yet.
     st.session_state.new_batch_start = 0

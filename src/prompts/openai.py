@@ -6,29 +6,53 @@ SYSTEM_INTERVIEWER_ROLE_PROMPT = system_prompts.SYSTEM_INTERVIEW_QUESTIONS_PROMP
 SYSTEM_INTERVIEWER_ROLE_PROMPT_FEW_SHOT = system_prompts.SYSTEM_INTERVIEW_QUESTIONS_PROMPT_FEW_SHOT
 SYSTEM_INTERVIEWER_ROLE_PROMPT_CHAIN_OF_THOUGHT = system_prompts.SYSTEM_INTERVIEW_QUESTIONS_PROMPT_CHAIN_OF_THOUGHT
 
-def get_interview_questions_completion_messages(job_title, seniority) -> list[OpenAICompletionsMessage]:
-  return [
-    {"role": "system", "content": SYSTEM_INTERVIEWER_ROLE_PROMPT},
-    {"role": "user", "content": build_interview_questions_prompt(job_title, seniority)},
-  ]
+def get_interview_questions_completion_messages(job_title, seniority, prompt_type) -> list[OpenAICompletionsMessage]:
+  if prompt_type == "few_shot":
+    return get_interview_questions_completion_messages_few_shot(job_title, seniority)
+  elif prompt_type == "chain_of_thought":
+    return get_interview_questions_completion_messages_chain_of_thought(job_title, seniority)
+  else:
+      return [
+        {"role": "system", "content": SYSTEM_INTERVIEWER_ROLE_PROMPT},
+        {"role": "user", "content": build_interview_questions_prompt(job_title, seniority)},
+      ]
 
-def get_questions_to_interviewer_completion_messages(job_title, seniority) -> list[OpenAICompletionsMessage]:
-  return [
-    {"role": "system", "content": SYSTEM_INTERVIEWER_ROLE_PROMPT},
-    {"role": "user", "content": build_questions_to_interviewer_prompt(job_title, seniority)},
-  ]
 
-def interview_questions_completion_messages_few_shot(job_title, seniority) -> list[OpenAICompletionsMessage]:
+def get_interview_questions_completion_messages_few_shot(job_title, seniority) -> list[OpenAICompletionsMessage]:
   return [
     {"role": "system", "content": SYSTEM_INTERVIEWER_ROLE_PROMPT_FEW_SHOT},
     {"role": "user", "content": build_interview_questions_prompt(job_title, seniority)},
   ]
 
-def interview_questions_completion_messages_chain_of_thought(job_title, seniority) -> list[OpenAICompletionsMessage]:
+def get_interview_questions_completion_messages_chain_of_thought(job_title, seniority) -> list[OpenAICompletionsMessage]:
   return [
     {"role": "system", "content": SYSTEM_INTERVIEWER_ROLE_PROMPT_CHAIN_OF_THOUGHT},
     {"role": "user", "content": build_interview_questions_prompt(job_title, seniority)},
   ]
+
+def get_questions_to_interviewer_completion_messages(job_title, seniority, prompt_type) -> list[OpenAICompletionsMessage]:
+  if prompt_type == "few_shot":
+    return get_questions_to_interviewer_completion_messages_few_shot(job_title, seniority)
+  elif prompt_type == "chain_of_thought":
+    return get_questions_to_interviewer_completion_messages_chain_of_thought(job_title, seniority)
+  else:
+    return [
+      {"role": "system", "content": SYSTEM_INTERVIEWER_ROLE_PROMPT},
+      {"role": "user", "content": build_questions_to_interviewer_prompt(job_title, seniority)},
+    ]
+
+def get_questions_to_interviewer_completion_messages_few_shot(job_title, seniority) -> list[OpenAICompletionsMessage]:
+  return [
+    {"role": "system", "content": SYSTEM_INTERVIEWER_ROLE_PROMPT_FEW_SHOT},
+    {"role": "user", "content": build_questions_to_interviewer_prompt(job_title, seniority)},
+  ]
+
+def get_questions_to_interviewer_completion_messages_chain_of_thought(job_title, seniority) -> list[OpenAICompletionsMessage]:
+  return [
+    {"role": "system", "content": SYSTEM_INTERVIEWER_ROLE_PROMPT_CHAIN_OF_THOUGHT},
+    {"role": "user", "content": build_questions_to_interviewer_prompt(job_title, seniority)},
+  ]
+
 
 def add_assistant_reply_to_candidate(messages: list[OpenAICompletionsMessage], questions) -> list[OpenAICompletionsMessage]:
   """Add the questions the model returned, so it remembers them in the next request."""
