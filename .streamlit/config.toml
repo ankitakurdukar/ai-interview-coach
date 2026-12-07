@@ -1,7 +1,17 @@
 [theme]
 base = "light"
-primaryColor = "#2f6f73"              # buttons, sliders, focus: choose your own
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f2f6f5"  # sidebar, expanders
-textColor = "#1f2a2c"
-font = "sans serif"
+primaryColor = "#2f6fbf"              # sky blue: buttons, focus, active tabs
+backgroundColor = "#ffffff"           # clean white page
+secondaryBackgroundColor = "#eef5fb"  # light blue: expanders, inputs
+textColor = "#1c3550"                 # deep navy text
+linkColor = "#2f6fbf"
+borderColor = "#d5e6f3"
+showWidgetBorder = true
+baseRadius = "large"                  # rounded corners everywhere
+buttonRadius = "full"                 # pill-shaped buttons
+font = "'DM Sans':https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
+headingFont = "'DM Sans':https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
+
+[theme.sidebar]
+backgroundColor = "#eaf6ee"           # light mint sidebar
+secondaryBackgroundColor = "#ffffff"

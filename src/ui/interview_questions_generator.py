@@ -3,11 +3,12 @@ import streamlit as st
 from services.interview import get_interview_questions, get_questions_to_interviewer
 from ui.job_details_form import render_form
 from ui.generated_questions import render_questions
+from ui.theme import hero
 import prompts.openai as openAIPrompts
 
 def fetch_questions(messages):
   """Ask the model for questions. Saves the conversation and returns the new questions."""
-  with st.spinner("Generating questions ... "):
+  with st.spinner("Preparing your questions…"):
     try:
       # Each mode has its own schema, so call the matching service.
       if st.session_state.type_of_request == "to_interviewer":
@@ -48,21 +49,47 @@ def render_question_generator():
     else:
       messages = openAIPrompts.get_interview_questions_completion_messages(job_title, seniority)
     st.session_state.questions = fetch_questions(messages)
-
-  st.title("Interview questions")
+    # A new role starts a fresh list, so there are no earlier questions yet.
+    st.session_state.new_batch_start = 0
 
   if not st.session_state.questions:
-    st.info("👈 Enter a job title and seniority in the sidebar to get started.")
+    hero(
+      "Interview questions",
+      "Tell us the role you're preparing for and get questions tailored to it.",
+      small=True,
+    )
+    with st.container(border=True):
+      st.markdown("#### :material/arrow_back: Start in the sidebar")
+      st.write("1. Enter the **job title**, e.g. *Backend Developer*.")
+      st.write("2. Pick your **seniority**.")
+      st.write("3. Choose **Questions to practise** or **Questions to ask the interviewer**.")
   # 2. Always draw from session state, so questions survive button clicks.
   else:
-    st.caption(
-      f"{st.session_state.seniority} · {st.session_state.job_title} · "
-      f"{len(st.session_state.questions)} questions"
+    is_interviewer_mode = st.session_state.type_of_request == "to_interviewer"
+    hero(
+      "Questions to ask the interviewer" if is_interviewer_mode else "Questions to practise",
+      "Show genuine interest and learn about the team." if is_interviewer_mode
+      else "Try answering each question first, then open it to compare.",
+      chips=[st.session_state.job_title, st.session_state.seniority,
+             f"{len(st.session_state.questions)} questions"],
+      small=True,
     )
-    render_questions(st.session_state.questions)
+    # Older batches go into one collapsed section; the newest batch stays visible.
+    batch_start = st.session_state.get("new_batch_start", 0)
+    earlier_questions = st.session_state.questions[:batch_start]
+    latest_questions = st.session_state.questions[batch_start:]
+    if earlier_questions:
+      with st.expander(f"Earlier questions ({len(earlier_questions)})", icon=":material/history:"):
+        render_questions(earlier_questions, start_number=1)
+      st.markdown("##### :material/fiber_new: Latest questions")
+    render_questions(latest_questions, start_number=batch_start + 1)
 
     # 3. Load more: continue the saved conversation and add the new questions.
-    if st.button("Load 5 more questions", icon="➕"):
+    st.write("")
+    if st.button("Load 5 more questions", icon=":material/add:", use_container_width=True):
       messages = openAIPrompts.generate_more_questions_prompt(st.session_state.messages)
-      st.session_state.questions = st.session_state.questions + fetch_questions(messages)
+      new_questions = fetch_questions(messages)
+      # Everything loaded so far becomes "earlier"; the new batch starts here.
+      st.session_state.new_batch_start = len(st.session_state.questions)
+      st.session_state.questions = st.session_state.questions + new_questions
       st.rerun()
