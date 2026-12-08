@@ -28,3 +28,31 @@ REASONING_FORMAT = (
   "Your step-by-step analysis of the role and seniority level, written before the questions. "
   "Keep it to a short paragraph per step."
 )
+
+EVALUATION_FORMAT = (
+  "Evaluation of the answer, including feedback on what was good and what could be improved. "
+  "Do not include an example here and do not use labels such as 'Evaluation:' or 'Feedback:'."
+)
+
+QUESTION_NUMBER_FORMAT = (
+  "The number of the question being evaluated, exactly as given in the input (e.g. 3 for 'Question 3')."
+)
+
+SCORE_FORMAT = (
+  "Score for the answer from 1 (poor) to 5 (excellent), based on your evaluation above."
+)
+
+EVALUATION_REASONING_FORMAT = (
+  "Your step-by-step analysis before the evaluations: for each question, what a strong answer at this "
+  "level would contain, and how the candidate's answer compares. Keep it to a short paragraph per question."
+)
+
+IS_VALID_ROLE_FORMAT = (
+  "True if the job title is a real job or role. False if it is random text, an instruction, "
+  "or a request that is not a job title."
+)
+
+INVALID_ROLE_MESSAGE_FORMAT = (
+  "Only when is_valid_role is false: a short, polite message to the user saying you can only prepare "
+  "questions for real job titles. Otherwise an empty string."
+)

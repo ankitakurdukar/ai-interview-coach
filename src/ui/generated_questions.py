@@ -5,12 +5,18 @@ def render_questions (questions, start_number=1):
     if st.session_state.type_of_request == "to_candidate":
       # Collapsed by default: try answering first, then open the sample answer.
       with st.expander(f"**Q{i}.** {item.question}", icon=":material/help:"):
-        tab1, tab2, tab3 = st.tabs([":material/lightbulb: Answer",
+        tab1, tab2, tab3, tab4 = st.tabs(["Your answer",
+                                    ":material/lightbulb: Sample Answer",
                                     ":material/menu_book: Explanation",
                                     ":material/work: Example"])
-        tab1.write(item.answer)
-        tab2.write(item.detailed_explanation)
-        tab3.info(item.example, icon=":material/tips_and_updates:")
+        with tab1.container():
+          # The answers are read from session state when "Evaluate answers" is clicked.
+          st.text_area("Your answer", label_visibility="collapsed", placeholder="Type your answer here...",
+                       key=f"answer_{st.session_state.get('list_id', 0)}_{i}", height=100, max_chars=400)
+
+        tab2.write(item.answer)
+        tab3.write(item.detailed_explanation)
+        tab4.info(item.example, icon=":material/tips_and_updates:")
     else:
       with st.expander(f"**Q{i}.** {item.question}", icon=":material/forum:"):
         tab1, tab2 = st.tabs([":material/target: Why ask this",

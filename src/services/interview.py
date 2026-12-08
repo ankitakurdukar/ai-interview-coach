@@ -1,6 +1,7 @@
 from schema import (
   QuestionsToCandidateList, QuestionsToCandidateListWithReasoning,
   QuestionsToInterviewerList, QuestionsToInterviewerListWithReasoning,
+  AnswerEvaluationList, AnswerEvaluationListWithReasoning,
 )
 from services.llm_client import get_client
 import streamlit as st
@@ -40,3 +41,12 @@ def get_questions_to_interviewer(messages):
   """Returns the parsed result: .questions, plus .reasoning for chain-of-thought."""
   schema = QuestionsToInterviewerListWithReasoning if _uses_chain_of_thought() else QuestionsToInterviewerList
   return _parse(get_completion(messages, schema), "Failed to generate questions to interviewer")
+
+def evaluate_candidate_answers(messages):
+  """Returns the parsed result: .evaluation, plus .reasoning for chain-of-thought."""
+  schema = AnswerEvaluationListWithReasoning if _uses_chain_of_thought() else AnswerEvaluationList
+  return _parse(get_completion(messages, schema), "Failed to generate evaluation for candidate answers")
+
+def save_evaluation_results():
+  """Save the evaluation results in session state, so they can be displayed in a popup."""
+  st.write(st.session_state.evaluation_results)
