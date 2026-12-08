@@ -6,18 +6,24 @@ from ui.generated_questions import render_questions
 from ui.theme import hero
 import prompts.openai as openAIPrompts
 
+AI_SETTING_NAMES = ["prompt_type", "model", "reasoning_effort", "verbosity"]
+
 def fetch_questions(messages):
   """Ask the model for questions. Saves the conversation and returns the new questions."""
   with st.spinner("Preparing your questions…"):
     try:
       # Each mode has its own schema, so call the matching service.
       if st.session_state.type_of_request == "to_interviewer":
-        new_questions = get_questions_to_interviewer(messages)
+        result = get_questions_to_interviewer(messages)
       else:
-        new_questions = get_interview_questions(messages)
+        result = get_interview_questions(messages)
     except Exception as error:
-      st.error(f"Could not generate questions: {error}")
+      print(f"Question generation failed: {error!r}")  # details for you in the terminal, not for users
+      st.error("Couldn't generate questions. Please try again in a moment.", icon=":material/error:")
       st.stop()
+  new_questions = result.questions
+  # Only filled for chain-of-thought: the model's step-by-step analysis.
+  st.session_state.reasoning = getattr(result, "reasoning", None)
 
   # Keep the model's answer in the history so it can avoid repeating itself.
   if st.session_state.type_of_request == "to_interviewer":
@@ -43,6 +49,8 @@ def render_question_generator():
     st.session_state.job_title = job_title
     st.session_state.seniority = seniority
     st.session_state.prompt_type = prompt_type
+    # Freeze the AI settings for this list, so "Load more" uses the same ones even if you change them.
+    st.session_state.active_settings = {name: st.session_state[name] for name in AI_SETTING_NAMES}
 
     st.session_state.type_of_request = type_of_request
     if type_of_request == "to_interviewer":
@@ -75,6 +83,10 @@ def render_question_generator():
              f"{len(st.session_state.questions)} questions"],
       small=True,
     )
+    if st.session_state.get("reasoning"):
+      with st.expander("How the AI reasoned (chain-of-thought)", icon=":material/psychology:"):
+        st.write(st.session_state.reasoning)
+
     # Older batches go into one collapsed section; the newest batch stays visible.
     batch_start = st.session_state.get("new_batch_start", 0)
     earlier_questions = st.session_state.questions[:batch_start]

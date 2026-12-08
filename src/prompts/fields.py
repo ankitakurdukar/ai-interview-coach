@@ -23,3 +23,8 @@ WHAT_TO_LISTEN_FOR_FORMAT = (
   "A short explanation of what to listen for in the answer. "
   "Do not include an example here and do not use labels such as 'Explanation:' or 'Example:'."
 )
+
+REASONING_FORMAT = (
+  "Your step-by-step analysis of the role and seniority level, written before the questions. "
+  "Keep it to a short paragraph per step."
+)

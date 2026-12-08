@@ -1,14 +1,19 @@
+def format_role(job_title, seniority):
+  """One shared format for the role, used by the real request and by the few-shot examples."""
+  return f"Job title: {job_title}\nSeniority level: {seniority}"
+
 def build_interview_questions_prompt(job_title, seniority):
+  # No length words like "comprehensive" here: the verbosity setting controls answer length.
   return (
-    f"Job title {job_title} Seniority Level: {seniority}\n"
-    " Get 5 interview questions along with comprehensive answers"
+    f"{format_role(job_title, seniority)}\n"
+    "Generate 5 interview questions for me to practise, with sample answers."
   )
 
 def build_questions_to_interviewer_prompt(job_title, seniority):
   return (
-    f"Job title {job_title} Seniority Level: {seniority}\n"
-    " Get 5 interview questions to ask to the interviewer along with"
-    " why you are asking this question and what to listen for in the answer"
+    f"{format_role(job_title, seniority)}\n"
+    "Generate 5 questions I can ask the interviewer, with why to ask each one "
+    "and what to listen for in the answer."
   )
 
 LOAD_MORE_QUESTIONS_PROMPT =(

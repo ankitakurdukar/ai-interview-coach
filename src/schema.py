@@ -19,6 +19,16 @@ class QuestionsToCandidateList(BaseModel):
 class QuestionsToInterviewerList(BaseModel):
   questions: list[QuestionToInterviewer]
 
+# Chain-of-thought versions: "reasoning" comes first, so the model writes its analysis
+# before the questions (fields are generated in order).
+class QuestionsToCandidateListWithReasoning(BaseModel):
+  reasoning: str = Field(description=fieldPrompts.REASONING_FORMAT)
+  questions: list[QuestionToCandidate]
+
+class QuestionsToInterviewerListWithReasoning(BaseModel):
+  reasoning: str = Field(description=fieldPrompts.REASONING_FORMAT)
+  questions: list[QuestionToInterviewer]
+
 class OpenAICompletionsMessage(TypedDict):
   role: str
   content: str
