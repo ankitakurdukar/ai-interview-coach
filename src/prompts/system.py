@@ -6,7 +6,6 @@ SYSTEM_INTERVIEW_QUESTIONS_PROMPT = (
   "Write in plain prose.\n Never prefix text with labels such as 'Answer:' or 'Example:' .\n"
   "Never put an example inside the answer field; use the example field for it. \n"
   "Do not create questions that are too easy or too hard for the given seniority level. \n"
-  "Do not create answers, descriptions or examples longer than a few sentences. \n"
 )
 
 sample_interview_question = {

@@ -1,36 +1,52 @@
 import streamlit as st
 import config
 
-PROMPT_TYPES = ["default(zero_shot)", "few_shot", "chain_of_thought"]
+PROMPT_TYPES = ["zero_shot (default)", "few_shot", "chain_of_thought"]
 
-@st.dialog("AI settings")
-def ai_settings_dialog():
-  """Pop-up for the AI settings, kept separate from the job details form."""
-  st.caption("Change how the AI generates questions. Applies to your next request.")
-  prompt_type = st.selectbox("Prompt type", PROMPT_TYPES, index=PROMPT_TYPES.index(st.session_state.prompt_type),
-                             help="Few-shot and chain-of-thought prompts are more advanced and may yield better results, " \
-                             "but they take longer to run.")
-  model = st.selectbox("Model", config.MODELS, index=config.MODELS.index(st.session_state.model))
-  reasoning_effort = st.select_slider("Reasoning effort", config.REASONING_EFFORTS,
-                                      value=st.session_state.reasoning_effort,
-                                      help="How much the model thinks before answering. Higher = slower, more tokens.")
-  verbosity = st.select_slider("Verbosity", config.VERBOSITY_LEVELS, value=st.session_state.verbosity,
-                             help="How long and detailed the answers are.")
-  if st.button("Save", type="primary", icon=":material/check:", use_container_width=True):
-    st.session_state.prompt_type = prompt_type
-    st.session_state.model = model
-    st.session_state.reasoning_effort = reasoning_effort
-    st.session_state.verbosity = verbosity
-    st.rerun()
+DEFAULT_AI_SETTINGS = {
+  "prompt_type": PROMPT_TYPES[0],
+  "model": config.MODELS[0],
+  "reasoning_effort": "medium",
+  "verbosity": "medium",
+}
+
+def _init_ai_settings():
+  for name, value in DEFAULT_AI_SETTINGS.items():
+    if name not in st.session_state:
+      st.session_state[name] = value
+
+def _save_ai_settings():
+  """Runs when Save is clicked, before the app reruns: apply the drafts, close the expander, confirm."""
+  for name in DEFAULT_AI_SETTINGS:
+    st.session_state[name] = st.session_state[f"draft_{name}"]
+  # The expander has key="ai_settings_open", so setting its key to False closes it.
+  st.session_state.ai_settings_open = False
+  st.toast("AI settings saved", icon=":material/check_circle:")
+
+def render_ai_settings():
+  """AI settings live outside the request form, in an expander that closes after saving."""
+  with st.sidebar.container(border=True):
+    # key + on_change="rerun" let us open and close the expander from code.
+    with st.expander("**:material/tune: AI settings**", key="ai_settings_open", on_change="rerun"):
+      # The widgets hold drafts ("draft_..."); they only apply when Save is clicked.
+      st.pills("Prompt type", PROMPT_TYPES, default=st.session_state.prompt_type, required=True,
+               key="draft_prompt_type",
+               help="Few-shot and chain-of-thought prompts are more advanced and may yield better results, "
+                    "but they take longer to run.")
+      st.selectbox("Model", config.MODELS, index=config.MODELS.index(st.session_state.model), key="draft_model")
+      st.select_slider("Reasoning effort", config.REASONING_EFFORTS, value=st.session_state.reasoning_effort,
+                       key="draft_reasoning_effort",
+                       help="How much the model thinks before answering. Higher = slower, more tokens.")
+      st.select_slider("Verbosity", config.VERBOSITY_LEVELS, value=st.session_state.verbosity,
+                       key="draft_verbosity", help="How long and detailed the answers are.")
+      st.button("Save", type="primary", icon=":material/check:", use_container_width=True,
+                on_click=_save_ai_settings)
+    # The saved settings, visible even when the expander is closed.
+    st.caption(f"{st.session_state.model} · {st.session_state.prompt_type} · "
+               f"reasoning: {st.session_state.reasoning_effort} · verbosity: {st.session_state.verbosity}")
 
 def render_form():
-  if "prompt_type" not in st.session_state:
-    st.session_state.prompt_type = PROMPT_TYPES[0]
-
-  if "model" not in st.session_state:
-    st.session_state.model = config.MODELS[0]
-    st.session_state.reasoning_effort = "medium"
-    st.session_state.verbosity = "medium"
+  _init_ai_settings()
 
   # enter_to_submit=False hides the "Press Enter to submit form" hint, which overlaps the
   # placeholder in the narrow sidebar. With two submit buttons, Enter can't know which one you meant anyway.
@@ -53,14 +69,7 @@ def render_form():
       else:
         job_details = (type_of_request, job_title.strip(), seniority, st.session_state.prompt_type)
 
-  # AI settings live outside the request form and open in a pop-up.
-  with st.sidebar.container(border=True):
-    st.markdown("**:material/tune: AI settings**")
-    st.caption(f"Prompt type: {st.session_state.prompt_type}")
-    st.caption(f"Reasoning effort: {st.session_state.reasoning_effort}")
-    st.caption(f"Verbosity: {st.session_state.verbosity}")
-    if st.button("Adjust AI settings", icon=":material/tune:", use_container_width=True):
-      ai_settings_dialog()
+  render_ai_settings()
 
   st.sidebar.caption(":material/info: Questions are AI-generated. Double-check facts before your interview.")
   return job_details
