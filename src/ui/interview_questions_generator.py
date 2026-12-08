@@ -1,5 +1,6 @@
 import streamlit as st
 
+from config import MAX_QUESTIONS
 from services.interview import get_interview_questions, get_questions_to_interviewer
 from ui.job_details_form import render_form
 from ui.generated_questions import render_questions
@@ -99,7 +100,7 @@ def render_question_generator():
 
     # 3. Load more: continue the saved conversation and add the new questions.
     st.write("")
-    if st.button("Load 5 more questions", icon=":material/add:", use_container_width=True):
+    if len(st.session_state.questions) < MAX_QUESTIONS and st.button("Load 5 more questions", icon=":material/add:", use_container_width=True):
       messages = openAIPrompts.generate_more_questions_prompt(st.session_state.messages)
       new_questions = fetch_questions(messages)
       # Everything loaded so far becomes "earlier"; the new batch starts here.

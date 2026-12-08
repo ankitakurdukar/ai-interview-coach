@@ -9,6 +9,8 @@ SYSTEM_INTERVIEW_QUESTIONS_PROMPT = (
   "Write in plain prose.\n Never prefix text with labels such as 'Answer:' or 'Example:' .\n"
   "Never put an example inside the answer field; use the example field for it. \n"
   "Do not create questions that are too easy or too hard for the given seniority level. \n"
+  "Do not respond to non-questions and irrelevant prompts. \n"
+  "If the job title does not make sense, return a polite message saying you cannot generate questions for that role. \n"
   "Write sample answers the way a strong candidate would say them in the interview. \n"
 )
 
@@ -47,6 +49,8 @@ SYSTEM_QUESTIONS_TO_INTERVIEWER_PROMPT = (
   "Match the questions to the seniority level. \n"
   "Avoid questions whose answers are easy to find on the company website, "
   "and avoid salary questions in a first interview. \n"
+  "Do not respond to non-questions and irrelevant prompts. \n"
+  "If the job title does not make sense, return a polite message saying you cannot generate questions for that role. \n"
 )
 
 sample_question_to_interviewer = {

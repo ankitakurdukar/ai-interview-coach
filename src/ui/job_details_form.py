@@ -53,7 +53,7 @@ def render_form():
   with st.sidebar.form("request_form", width="stretch", enter_to_submit=False):
     st.markdown("### :material/work: Your target role")
     st.caption("We tailor every question to this role and level.")
-    job_title = st.text_input("Job title", placeholder="e.g. Backend Developer")
+    job_title = st.text_input("Job title", placeholder="e.g. Backend Developer",max_chars=50, required=True)
     seniority=st.pills("Seniority", ["Junior", "Mid-Senior", "Senior"], default="Junior", required=True)
     
     submitted=st.form_submit_button("Questions to practise", type="primary", icon=":material/school:",
