@@ -1,4 +1,4 @@
-from schema import (
+from schemas import (
   QuestionsToCandidateList, QuestionsToCandidateListWithReasoning,
   QuestionsToInterviewerList, QuestionsToInterviewerListWithReasoning,
   AnswerEvaluationList, AnswerEvaluationListWithReasoning,
@@ -6,11 +6,11 @@ from schema import (
 from services.llm_client import get_client
 import streamlit as st
 
-def get_completion(messages, response_format):
+def _request_structured_response(messages, response_format):
   # active_settings = the AI settings this question list was created with (frozen on submit),
   # so "Load more" keeps using the same model and settings.
   settings = st.session_state.active_settings
-  response= get_client().chat.completions.parse(
+  response = get_client().chat.completions.parse(
     model=settings["model"],
     messages=messages,
     response_format=response_format,
@@ -32,21 +32,17 @@ def _parse(response, error_message):
     raise ValueError(error_message)
   return parsed
 
-def get_interview_questions(messages):
+def generate_practice_questions(messages):
   """Returns the parsed result: .questions, plus .reasoning for chain-of-thought."""
   schema = QuestionsToCandidateListWithReasoning if _uses_chain_of_thought() else QuestionsToCandidateList
-  return _parse(get_completion(messages, schema), "Failed to generate interview questions")
+  return _parse(_request_structured_response(messages, schema), "Failed to generate interview questions")
 
-def get_questions_to_interviewer(messages):
+def generate_interviewer_questions(messages):
   """Returns the parsed result: .questions, plus .reasoning for chain-of-thought."""
   schema = QuestionsToInterviewerListWithReasoning if _uses_chain_of_thought() else QuestionsToInterviewerList
-  return _parse(get_completion(messages, schema), "Failed to generate questions to interviewer")
+  return _parse(_request_structured_response(messages, schema), "Failed to generate questions to interviewer")
 
 def evaluate_candidate_answers(messages):
   """Returns the parsed result: .evaluation, plus .reasoning for chain-of-thought."""
   schema = AnswerEvaluationListWithReasoning if _uses_chain_of_thought() else AnswerEvaluationList
-  return _parse(get_completion(messages, schema), "Failed to generate evaluation for candidate answers")
-
-def save_evaluation_results():
-  """Save the evaluation results in session state, so they can be displayed in a popup."""
-  st.write(st.session_state.evaluation_results)
+  return _parse(_request_structured_response(messages, schema), "Failed to generate evaluation for candidate answers")

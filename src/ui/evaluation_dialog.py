@@ -1,8 +1,7 @@
 import streamlit as st
-# from services.interview import save_evaluation_results  # TODO: download results as a file (see below)
 
 @st.dialog("Evaluation results", icon=":material/check_circle:")
-def render_evaluation_results (evaluation_results, answers):
+def show_evaluation_dialog(evaluation_results, answers):
   """evaluation_results come from the model; answers are the user's own questions and answers."""
   if not evaluation_results:
     # No st.rerun() here: it would close the dialog before the message can be read.
@@ -30,6 +29,4 @@ def render_evaluation_results (evaluation_results, answers):
                + ". Please try again.", icon=":material/error:")
 
   # TODO: "Save" should download the results as a file (e.g. st.download_button). Disabled for now.
-  # if st.button("Save evaluation results", type="primary", icon=":material/check:", use_container_width=True,
-  #           on_click=save_evaluation_results, args=()):
-  #   st.toast("Evaluation results saved", icon=":material/check_circle:")
+  # e.g. st.download_button("Download results", data=..., file_name="evaluation.md", icon=":material/download:")

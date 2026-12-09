@@ -1,6 +1,6 @@
 import json
 
-from prompts.user import format_candidate_answers, format_role
+from prompts.user_prompts import format_candidate_answers, format_role
 
 # ---------- Questions to practise (the candidate answers) ----------
 

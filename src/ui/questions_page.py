@@ -1,14 +1,15 @@
 import streamlit as st
 
 from config import MAX_QUESTIONS
-from services.interview import evaluate_candidate_answers, get_interview_questions, get_questions_to_interviewer
-from ui.evaluation_results_popup import render_evaluation_results
-from ui.job_details_form import render_form
-from ui.generated_questions import render_questions
+from prompts import messages as chat_messages
+from services.interview_service import (
+  evaluate_candidate_answers, generate_interviewer_questions, generate_practice_questions,
+)
+from ui.ai_settings import DEFAULT_AI_SETTINGS
+from ui.evaluation_dialog import show_evaluation_dialog
+from ui.question_list import render_question_list
+from ui.sidebar import render_sidebar
 from ui.theme import hero
-import prompts.openai as openAIPrompts
-
-AI_SETTING_NAMES = ["prompt_type", "model", "reasoning_effort", "verbosity"]
 
 def fetch_questions(messages):
   """Ask the model for questions. Saves the conversation and returns the new questions."""
@@ -16,9 +17,9 @@ def fetch_questions(messages):
     try:
       # Each mode has its own schema, so call the matching service.
       if st.session_state.type_of_request == "to_interviewer":
-        result = get_questions_to_interviewer(messages)
+        result = generate_interviewer_questions(messages)
       else:
-        result = get_interview_questions(messages)
+        result = generate_practice_questions(messages)
     except Exception as error:
       print(f"Question generation failed: {error!r}")  # details for you in the terminal, not for users
       st.error("Couldn't generate questions. Please try again in a moment.", icon=":material/error:")
@@ -33,15 +34,12 @@ def fetch_questions(messages):
   st.session_state.reasoning = getattr(result, "reasoning", None)
 
   # Keep the model's answer in the history so it can avoid repeating itself.
-  if st.session_state.type_of_request == "to_interviewer":
-    st.session_state.messages = openAIPrompts.add_assistant_reply_to_interviewer(messages, new_questions)
-  else:
-    st.session_state.messages = openAIPrompts.add_assistant_reply_to_candidate(messages, new_questions)
+  st.session_state.messages = chat_messages.add_assistant_reply(messages, new_questions)
 
   return new_questions
 
 
-def render_question_generator():
+def render_questions_page():
   # st.session_state survives reruns; plain variables are reset on every click.
   if "questions" not in st.session_state:
     st.session_state.questions = []
@@ -49,7 +47,7 @@ def render_question_generator():
     st.session_state.type_of_request = "to_candidate"
 
   # 1. Submit: start a new conversation for this role.
-  job_details = render_form()
+  job_details = render_sidebar()
   if job_details:
     type_of_request, job_title, seniority, prompt_type = job_details
     # Keep the role in session state so the caption survives reruns.
@@ -57,7 +55,7 @@ def render_question_generator():
     st.session_state.seniority = seniority
     st.session_state.prompt_type = prompt_type
     # Freeze the AI settings for this list, so "Load more" uses the same ones even if you change them.
-    st.session_state.active_settings = {name: st.session_state[name] for name in AI_SETTING_NAMES}
+    st.session_state.active_settings = {name: st.session_state[name] for name in DEFAULT_AI_SETTINGS}
 
     st.session_state.type_of_request = type_of_request
     # Each new list gets its own id, used in the answer box keys (answer_<list_id>_<number>).
@@ -65,9 +63,9 @@ def render_question_generator():
     st.session_state.list_id = st.session_state.get("list_id", 0) + 1
     st.session_state.role_warning = None
     if type_of_request == "to_interviewer":
-      messages = openAIPrompts.get_questions_to_interviewer_completion_messages(job_title, seniority, prompt_type)
+      messages = chat_messages.build_interviewer_question_messages(job_title, seniority, prompt_type)
     else:
-      messages = openAIPrompts.get_interview_questions_completion_messages(job_title, seniority, prompt_type)
+      messages = chat_messages.build_practice_question_messages(job_title, seniority, prompt_type)
     st.session_state.questions = fetch_questions(messages)
     # A new role starts a fresh list, so there are no earlier questions yet.
     st.session_state.new_batch_start = 0
@@ -109,9 +107,9 @@ def render_question_generator():
     latest_questions = st.session_state.questions[batch_start:]
     if earlier_questions:
       with st.expander(f"**Earlier questions ({len(earlier_questions)})**", icon=":material/history:"):
-        render_questions(earlier_questions, start_number=1)
+        render_question_list(earlier_questions, start_number=1)
       st.markdown("##### :material/fiber_new: Latest questions")
-    render_questions(latest_questions, start_number=batch_start + 1)
+    render_question_list(latest_questions, start_number=batch_start + 1)
 
     # 3. Load more: continue the saved conversation and add the new questions.
     st.write("")
@@ -129,20 +127,20 @@ def render_question_generator():
       else:
         try:
           with st.spinner("Evaluating results…"):
-            messages = openAIPrompts.evaluate_candidate_answers_completion_messages(
+            messages = chat_messages.build_evaluation_messages(
                       st.session_state.job_title, st.session_state.seniority, answers, st.session_state.active_settings["prompt_type"])
             evaluation_results = evaluate_candidate_answers(messages).evaluations
         except Exception as error:
           print(f"Answer evaluation failed: {error!r}")  # details for you in the terminal, not for users
           st.error("Couldn't evaluate your answers. Please try again in a moment.", icon=":material/error:")
         else:
-          render_evaluation_results(evaluation_results, answers)
+          show_evaluation_dialog(evaluation_results, answers)
       
     if len(st.session_state.questions) >= MAX_QUESTIONS:
       st.caption(f":material/info: You've reached the maximum of {MAX_QUESTIONS} questions for this role. "
                  "Submit the role again to start a new list.")
     elif st.button("Load 5 more questions", icon=":material/add:", use_container_width=True):
-      messages = openAIPrompts.generate_more_questions_prompt(st.session_state.messages)
+      messages = chat_messages.add_load_more_request(st.session_state.messages)
       new_questions = fetch_questions(messages)
       # Everything loaded so far becomes "earlier"; the new batch starts here.
       st.session_state.new_batch_start = len(st.session_state.questions)

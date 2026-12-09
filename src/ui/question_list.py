@@ -7,7 +7,7 @@ ANSWER_BOX_CSS = """<style>
 [class*="st-key-answer_"] textarea { padding-bottom: 2rem; }
 </style>"""
 
-def render_questions (questions, start_number=1):
+def render_question_list(questions, start_number=1):
   st.html(ANSWER_BOX_CSS)
   for i, item in enumerate(questions, start=start_number):
     if st.session_state.type_of_request == "to_candidate":
