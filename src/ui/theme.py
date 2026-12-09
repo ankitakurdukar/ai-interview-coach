@@ -18,6 +18,18 @@ _CSS = """<style>
 </style>"""
 
 
+# Streamlit leaves about 6rem of empty space above the page content. 3rem still clears the top bar.
+# The "centered" layout is 46rem wide; 60rem lets the usage table fit without sideways scrolling.
+PAGE_CSS = """<style>
+[data-testid="stMainBlockContainer"]{padding-top:3rem;max-width:60rem}
+</style>"""
+
+# Streamlit adds the class "st-key-<key>" to a container with a key, so we can style one box.
+NOTICE_CSS = """<style>
+.st-key-settings_changed_notice{background:#fff7e6;border:1px solid #f3cf8a;border-left:5px solid #e0a43a;
+  border-radius:14px;padding:14px 18px}
+</style>"""
+
 def hero(title, subtitle="", chips=(), small=False):
   """Gradient banner at the top of a page. All text is escaped, because job titles come from the user."""
   chips_html = "".join(f'<span class="ib-chip">{html.escape(str(c))}</span>' for c in chips)

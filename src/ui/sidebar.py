@@ -18,6 +18,8 @@ def render_sidebar():
     render_role_summary()
 
   render_ai_settings()
+  # Developer view: tokens, cost and time per request. Off by default to keep the page about the questions.
+  st.sidebar.toggle("Show usage", key="show_usage", help="Token usage, cost and time for each request")
 
   st.sidebar.caption(":material/info: Questions are AI-generated. Double-check facts before your interview.")
   return job_details

@@ -2,8 +2,10 @@ import streamlit as st
 import config
 from ui.home_page import render_home_page
 from ui.questions_page import render_questions_page
+from ui.theme import PAGE_CSS
 
 st.set_page_config(page_title="Interview Prep", page_icon="🎯", layout="centered")
+st.html(PAGE_CSS)
 
 if not config.OPENROUTER_API_KEY:
   st.error("Missing OPENROUTER_API_KEY. Store it in your .env file")

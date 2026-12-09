@@ -19,6 +19,17 @@ DEFAULT_AI_SETTINGS = {
   "verbosity": "medium",
 }
 
+def describe_ai_settings(settings):
+  """Short text such as "GPT-6 Luna · Zero-shot · Reasoning Med · Verbosity Med"."""
+  return (f"{MODEL_LABELS.get(settings['model'], settings['model'])} · "
+          f"{PROMPT_TYPE_LABELS[settings['prompt_type']]} · "
+          f"Reasoning {LEVEL_LABELS[settings['reasoning_effort']]} · "
+          f"Verbosity {LEVEL_LABELS[settings['verbosity']]}")
+
+def current_ai_settings():
+  """The saved AI settings (what the next new list will use)."""
+  return {name: st.session_state[name] for name in DEFAULT_AI_SETTINGS}
+
 def init_ai_settings():
   """Set the defaults once. Call before anything reads the AI settings."""
   for name, value in DEFAULT_AI_SETTINGS.items():
