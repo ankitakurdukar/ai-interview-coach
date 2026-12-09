@@ -85,12 +85,12 @@ def render_questions_page():
       st.markdown("#### :material/arrow_back: Start in the sidebar")
       st.write("1. Enter the **job title**, e.g. *Backend Developer*.")
       st.write("2. Pick your **seniority**.")
-      st.write("3. Choose **Questions to practise** or **Questions to ask the interviewer**.")
+      st.write("3. Choose **Questions to practice** or **Questions to ask the interviewer**.")
   # 2. Always draw from session state, so questions survive button clicks.
   else:
     is_interviewer_mode = st.session_state.type_of_request == "to_interviewer"
     hero(
-      "Questions to ask the interviewer" if is_interviewer_mode else "Questions to practise",
+      "Questions to ask the interviewer" if is_interviewer_mode else "Questions to practice",
       "Show genuine interest and learn about the team." if is_interviewer_mode
       else "Try answering each question first, then open it to compare.",
       chips=[st.session_state.job_title, st.session_state.seniority,
@@ -114,7 +114,7 @@ def render_questions_page():
     # 3. Load more: continue the saved conversation and add the new questions.
     st.write("")
 
-    # Only "Questions to practise" has answer boxes, so only there can answers be evaluated.
+    # Only "Questions to practice" has answer boxes, so only there can answers be evaluated.
     if not is_interviewer_mode and st.button("Evaluate answers", type="primary", icon=":material/check_circle:",
                                              use_container_width=True):
       # The number matches the Q-number shown on screen, so results can be matched back.

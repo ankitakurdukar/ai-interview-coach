@@ -1,7 +1,7 @@
 import streamlit as st
 
 # Short labels, so the one-line role summary fits in the sidebar.
-MODE_LABELS = {"to_candidate": "Practise", "to_interviewer": "Ask interviewer"}
+MODE_LABELS = {"to_candidate": "Practice", "to_interviewer": "Ask interviewer"}
 
 def start_editing_role():
   st.session_state.editing_role = True
@@ -30,7 +30,7 @@ def render_role_form():
     seniority = st.pills("Seniority", ["Junior", "Mid-Senior", "Senior"],
                          default=st.session_state.get("seniority", "Junior"), required=True)
 
-    submitted = st.form_submit_button("Questions to practise", type="primary", icon=":material/school:",
+    submitted = st.form_submit_button("Questions to practice", type="primary", icon=":material/school:",
                                       use_container_width=True)
     submitted_to_interviewer = st.form_submit_button("Questions to ask the interviewer", type="secondary",
                                                      icon=":material/forum:", use_container_width=True)

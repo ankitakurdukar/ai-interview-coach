@@ -2,7 +2,7 @@ import json
 
 from prompts.user_prompts import format_candidate_answers, format_role
 
-# ---------- Questions to practise (the candidate answers) ----------
+# ---------- Questions to practice (the candidate answers) ----------
 
 SYSTEM_INTERVIEW_QUESTIONS_PROMPT = (
   "You are a hiring manager with extensive experience in evaluating candidates on the basics and advanced knowledge on a topic. "

@@ -6,7 +6,7 @@ def build_interview_questions_prompt(job_title, seniority):
   # No length words like "comprehensive" here: the verbosity setting controls answer length.
   return (
     f"{format_role(job_title, seniority)}\n"
-    "Generate 5 interview questions for me to practise, with sample answers."
+    "Generate 5 interview questions for me to practice, with sample answers."
   )
 
 def format_candidate_answers(candidate_answers):

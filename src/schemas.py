@@ -1,5 +1,3 @@
-from typing import TypedDict
-
 from pydantic import BaseModel, Field
 from prompts import field_descriptions
 
@@ -34,10 +32,6 @@ class QuestionsToCandidateListWithReasoning(RoleCheck):
 class QuestionsToInterviewerListWithReasoning(RoleCheck):
   reasoning: str = Field(description=field_descriptions.REASONING_FORMAT)
   questions: list[QuestionToInterviewer]
-
-class OpenAICompletionsMessage(TypedDict):
-  role: str
-  content: str
 
 class AnswerEvaluation(BaseModel):
   # The model returns only the question number, not the question or answer text:
