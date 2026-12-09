@@ -18,12 +18,24 @@ def render_role_summary():
     edit_col.button("", icon=":material/edit:", key="edit_role", type="tertiary", help="Edit role",
                     on_click=start_editing_role)
 
-def render_role_form():
-  """Job title + seniority. Returns job_details when submitted with a valid title, else None."""
+def render_role_form(can_collapse=False):
+  """Job title + seniority. Returns job_details when submitted with a valid title, else None.
+  can_collapse: show an icon that folds the form back into the one-line summary (when a list exists)."""
+  # The header with the collapse icon sits outside the form: inside a form only submit buttons are allowed.
+  with st.sidebar.container(border=True):
+    title_col, collapse_col = st.columns([5, 1], vertical_alignment="center")
+    title_col.markdown("**:material/work: Your target role**")
+    if can_collapse:
+      collapse_col.button("", icon=":material/expand_less:", key="collapse_role", type="tertiary",
+                          help="Collapse without changes", on_click=stop_editing_role)
+    job_details = _render_role_fields()
+  return job_details
+
+def _render_role_fields():
   # enter_to_submit=False hides the "Press Enter to submit form" hint, which overlaps the
   # placeholder in the narrow sidebar. With two submit buttons, Enter can't know which one you meant anyway.
-  with st.sidebar.form("request_form", width="stretch", enter_to_submit=False):
-    st.markdown("**:material/work: Your target role**")
+  # border=False: the container above already draws the border around header and form.
+  with st.form("request_form", width="stretch", enter_to_submit=False, border=False):
     # Pre-filled with the current role when editing.
     job_title = st.text_input("Job title", value=st.session_state.get("job_title", ""),
                               placeholder="e.g. Backend Developer", max_chars=50, required=True)
