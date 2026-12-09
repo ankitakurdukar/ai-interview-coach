@@ -71,6 +71,9 @@ def render_question_generator():
     st.session_state.questions = fetch_questions(messages)
     # A new role starts a fresh list, so there are no earlier questions yet.
     st.session_state.new_batch_start = 0
+    if st.session_state.questions:
+      # Rerun once, so the sidebar collapses the role into its one-line summary right away.
+      st.rerun()
 
   if not st.session_state.questions:
     if st.session_state.get("role_warning"):
