@@ -13,7 +13,7 @@ from ui.theme import NOTICE_CSS, hero
 from ui.usage_panel import render_usage_panel
 
 def fetch_questions(messages):
-  """Ask the model for questions. Saves the conversation and returns the new questions."""
+  """Ask the model for questions. Returns the new questions."""
   with st.spinner("Preparing your questions…"):
     try:
       # Each mode has its own schema, so call the matching service.
@@ -33,9 +33,6 @@ def fetch_questions(messages):
   new_questions = result.questions
   # Only filled for chain-of-thought: the model's step-by-step analysis.
   st.session_state.reasoning = getattr(result, "reasoning", None)
-
-  # Keep the model's answer in the history so it can avoid repeating itself.
-  st.session_state.messages = chat_messages.add_assistant_reply(messages, new_questions)
 
   return new_questions
 
@@ -58,6 +55,8 @@ def start_new_list(type_of_request, job_title, seniority):
     messages = chat_messages.build_interviewer_question_messages(job_title, seniority, prompt_type)
   else:
     messages = chat_messages.build_practice_question_messages(job_title, seniority, prompt_type)
+  # Kept for "Load more", which sends these again plus the list of questions you already have.
+  st.session_state.messages = messages
   st.session_state.questions = fetch_questions(messages)
   # A new role starts a fresh list, so there are no earlier questions yet.
   st.session_state.new_batch_start = 0
@@ -166,7 +165,8 @@ def render_questions_page():
       st.caption(f":material/info: You've reached the maximum of {MAX_QUESTIONS} questions for this role. "
                  "Submit the role again to start a new list.")
     elif st.button("Load 5 more questions", icon=":material/add:", use_container_width=True):
-      messages = chat_messages.add_load_more_request(st.session_state.messages)
+      previous_questions = [item.question for item in st.session_state.questions]
+      messages = chat_messages.add_load_more_request(st.session_state.messages, previous_questions)
       new_questions = fetch_questions(messages)
       # The new batch starts here; those questions get the "New" badge.
       st.session_state.new_batch_start = len(st.session_state.questions)

@@ -36,7 +36,11 @@ def build_questions_to_interviewer_prompt(job_title, seniority):
     "and what to listen for in the answer."
   )
 
-LOAD_MORE_QUESTIONS_PROMPT =(
-  "Get 5 more questions for the same role and seniority level. "
-  "Make sure the questions are different from the previous ones. "
-)
+def format_previous_questions(previous_questions):
+  """The questions the user already has, so "Load more" asks for new ones.
+  Only the question texts: that's all the model needs to avoid repeats."""
+  numbered = "\n".join(f"{i}. {question}" for i, question in enumerate(previous_questions, start=1))
+  return (
+    "I already have these questions. Do not repeat or rephrase them; cover different topics:\n"
+    f"<previous_questions>\n{numbered}\n</previous_questions>"
+  )

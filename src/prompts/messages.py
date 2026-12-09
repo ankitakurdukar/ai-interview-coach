@@ -1,8 +1,7 @@
-import json
 from typing import TypedDict
 
 from prompts import system_prompts
-from prompts.user_prompts import LOAD_MORE_QUESTIONS_PROMPT, build_evaluate_candidate_answers_prompt, build_interview_questions_prompt, build_questions_to_interviewer_prompt
+from prompts.user_prompts import format_previous_questions, build_evaluate_candidate_answers_prompt, build_interview_questions_prompt, build_questions_to_interviewer_prompt
 
 class ChatMessage(TypedDict):
   """One message in the conversation sent to the model."""
@@ -70,14 +69,13 @@ def build_interviewer_question_messages_chain_of_thought(job_title, seniority) -
     {"role": "user", "content": build_questions_to_interviewer_prompt(job_title, seniority)},
   ]
 
-
-def add_assistant_reply(messages: list[ChatMessage], questions) -> list[ChatMessage]:
-  """Add the questions the model returned, so it remembers them in the next request."""
-  reply = json.dumps({"questions": [question.model_dump() for question in questions]})
-  return messages + [{"role": "assistant", "content": reply}]
-
-def add_load_more_request(messages: list[ChatMessage]) -> list[ChatMessage]:
-  return messages + [{"role": "user", "content": LOAD_MORE_QUESTIONS_PROMPT}]
+def add_load_more_request(messages: list[ChatMessage], previous_questions: list[str]) -> list[ChatMessage]:
+  """A fresh request for 5 new questions: the first request's messages, with the questions the user
+  already has added to the user message. No assistant reply is sent, so input stays small
+  (about 20 tokens per earlier question instead of the full answers)."""
+  *rest, user_message = messages
+  content = f"{user_message['content']}\n\n{format_previous_questions(previous_questions)}"
+  return rest + [{"role": "user", "content": content}]
 
 def build_evaluation_messages(job_title, seniority, answers, prompt_type) -> list[ChatMessage]:
   if prompt_type == "few_shot":
