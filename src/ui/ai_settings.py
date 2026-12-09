@@ -29,14 +29,16 @@ def _save_ai_settings():
   """Runs when Save is clicked, before the app reruns: apply the drafts, close the expander, confirm."""
   for name in DEFAULT_AI_SETTINGS:
     st.session_state[name] = st.session_state[f"draft_{name}"]
-  # The expander has key="ai_settings_open", so setting its key to False closes it.
-  st.session_state.ai_settings_open = False
+  # A new key makes Streamlit draw a new expander, which starts closed.
+  st.session_state.ai_settings_version = st.session_state.get("ai_settings_version", 0) + 1
   st.toast("AI settings saved", icon=":material/check_circle:")
 
 def render_ai_settings():
   """Compact AI settings: one expander, dropdowns only, applied when Save is clicked."""
-  # key + on_change="rerun" let us open and close the expander from code.
-  with st.sidebar.expander("**AI settings**", icon=":material/tune:", key="ai_settings_open", on_change="rerun"):
+  # No on_change="rerun": opening it must not rerun the app, because a rerun stops a request that is
+  # still running (questions or evaluation). Save closes it by changing the key (see _save_ai_settings).
+  with st.sidebar.expander("**AI settings**", icon=":material/tune:",
+                           key=f"ai_settings_{st.session_state.get('ai_settings_version', 0)}"):
     # The widgets hold drafts ("draft_..."); they only apply when Save is clicked.
     st.selectbox("Model", config.MODELS, index=config.MODELS.index(st.session_state.model),
                  format_func=lambda m: MODEL_LABELS.get(m, m), key="draft_model")
