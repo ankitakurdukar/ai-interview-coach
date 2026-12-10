@@ -10,31 +10,31 @@
         "question": "How would you design an endpoint that creates a customer order?",
         "answer": "I'd validate the request, check that the products are available, and save the order and its items in one database transaction. If any step fails, the transaction should roll back so we don't leave a partial order.",
         "example": "For example, if saving the payment reference fails after the order row is created, the transaction rolls back both writes.",
-        "detailed_explanation": "A transaction keeps related writes consistent. Validation and clear failure handling prevent invalid orders, while a rollback avoids partially persisted state."
+        "detailed_explanation": "It shows you think about what happens when things go wrong, not just the happy path: a transaction means an order is saved completely or not at all, and validation stops bad data at the door. A common mistake is checking stock and saving the order in two separate steps, so two buyers can get the last item; a likely follow-up is how you'd prevent a double order when the client retries."
       },
       {
         "question": "What is the difference between authentication and authorization in an API?",
         "answer": "Authentication verifies who is making the request, while authorization checks what that identity is allowed to do. I would authenticate the token first and then check the user's permissions for the requested resource.",
         "example": "A logged-in user may be authenticated but still not authorized to delete another team's project.",
-        "detailed_explanation": "Keeping the checks separate avoids treating a valid login as permission to access every resource. Authorization should be enforced on each protected operation."
+        "detailed_explanation": "It shows you understand that knowing who someone is doesn't decide what they may do, which is where many real security bugs come from. The key point is checking permissions on every protected operation, not only at login. A common mistake is hiding a button in the UI and assuming the endpoint is safe; a likely follow-up is how you'd stop one user from reading another user's data by changing an ID in the URL."
       },
       {
         "question": "A database-backed endpoint has become slow. How would you investigate it?",
         "answer": "I'd reproduce the request and inspect latency metrics and traces to find where time is spent. Then I'd check the query plan and database metrics, make one targeted change, and compare measurements before and after.",
         "example": "If tracing shows most time is in a query filtering by customer_id, I would inspect its plan and consider an index if the workload and write cost justify it.",
-        "detailed_explanation": "Measure before changing code so the fix addresses the bottleneck rather than guessing. Query plans and traces distinguish database work from network or application delays."
+        "detailed_explanation": "It shows a disciplined approach: measure first, change one thing, then verify, instead of guessing. Traces and query plans tell you whether the time goes to the database, the network or the application code. A common mistake is adding a cache or an index straight away without proof that it's the bottleneck; a likely follow-up is how you'd confirm the fix worked in production."
       },
       {
         "question": "When would you use a SQL database rather than a document database?",
         "answer": "I'd choose SQL when the data has clear relationships, needs transactions, or benefits from constraints and joins. A document database can fit flexible records, but I would base the choice on access patterns and consistency needs.",
         "example": "Orders and payments often belong in a relational database because they need consistent updates and links between records.",
-        "detailed_explanation": "The data model, query patterns, and consistency guarantees matter more than choosing a database because it is fashionable. Both types can scale, but their trade-offs differ."
+        "detailed_explanation": "It shows you choose by how the data is shaped and how strict consistency must be, not by trend. Relational databases make relationships and transactions easy, while document stores make changing structures easy. A common mistake is claiming NoSQL is always faster or more scalable; a likely follow-up is how you'd keep data consistent if orders lived in one store and payments in another."
       },
       {
         "question": "How would you test a new function that calculates a discount?",
         "answer": "I'd test typical inputs, boundaries, and invalid values, then add an integration test if the calculation depends on stored customer or product data. I would keep the expected result explicit so failures are easy to diagnose.",
         "example": "I would test a zero discount, a maximum allowed discount, and a value just above the allowed limit.",
-        "detailed_explanation": "Boundary tests catch off-by-one and validation errors that a single happy-path test misses. Integration coverage is useful only where collaborators affect the behavior."
+        "detailed_explanation": "It shows you test where bugs actually hide: at the edges, such as zero, the maximum discount and invalid input, not only with one typical value. It also shows you keep unit tests fast and focused. A common mistake is testing only the happy path; a likely follow-up is how you'd round money values so that the customer is never charged a fraction of a cent."
       }
     ],
     "expected_scores": {
