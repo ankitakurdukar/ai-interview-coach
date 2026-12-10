@@ -9,9 +9,10 @@ EXAMPLE_FORMAT = (
 )
 
 DETAILED_EXPLANATION_FORMAT = (
-  "A deeper explanation of the answer. Do not repeat the answer again in this section.\n"
-  "Simplify the explanation as much as possible. "
-  "Do not include an example here and do not use labels such as 'Explanation:' or 'Example:'."
+  "Explain why this answer is right and what a strong answer shows the interviewer. "
+  "Add one common mistake and a likely follow-up question. Plain language. "
+  "Do not repeat the answer, do not include an example (the example field has it), "
+  "and do not use labels such as 'Explanation:' or 'Example:'."
 )
 
 WHY_ASK_FORMAT = (

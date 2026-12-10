@@ -26,9 +26,9 @@ sample_interview_question = {
               "or key-value data, which suits data whose shape changes often or that needs to scale out easily.",
     "example": "An online shop keeps orders and customers in PostgreSQL, because they're related and must stay "
                "consistent, but stores product reviews in MongoDB, because each review can have different fields.",
-    "detailed_explanation": "Relational databases enforce structure and transactions, which protects data integrity. "
-                            "Document stores trade some of that for flexibility and horizontal scaling. The right choice "
-                            "depends on how structured the data is and how strict the consistency needs are.",
+    "detailed_explanation": "It shows you choose by data shape and consistency needs, not by fashion. "
+                            "A common mistake is claiming NoSQL is always faster or more scalable; a likely follow-up is "
+                            "how you'd keep data consistent across two services if you used a document store.",
   },
   "sr_sales_manager": {
     "question": "Our market is shrinking by 10% a year. How would you grow revenue in the next 12 months?",
@@ -37,8 +37,12 @@ sample_interview_question = {
               "segments, and protect existing accounts through upsell and renewals, reviewing progress monthly.",
     "example": "Facing a declining hardware market, a sales lead moves two account executives onto mid-sized logistics "
                "customers, where the win rate is highest, and introduces quarterly reviews with the top 30 accounts.",
-    "detailed_explanation": "At senior level, interviewers look for prioritisation backed by data, clear trade-offs, "
-                            "how you lead and re-align a team, and how you measure progress, not a list of generic tactics.",
+    "detailed_explanation": "It works because it starts from data, not hope: in a shrinking market, growth comes "
+                        "from winning a bigger share where you already win, not from pushing harder everywhere. "
+                        "It shows the interviewer you can prioritise, make trade-offs and lead a team through "
+                        "a change of focus. A common mistake is promising growth everywhere without saying what "
+                        "you'd stop doing; a likely follow-up is how you'd handle a top performer whose "
+                        "territory you deprioritise.",
   },
 }
 
