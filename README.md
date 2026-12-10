@@ -452,15 +452,53 @@ default all roles), and output directory are configurable. For example, compare 
 high reasoning by running the same command once with `--reasoning low` and once with
 `--reasoning high`; each run is saved in its own timestamped folder.
 
-### Results placeholder
+### Results
 
-Run the evaluation and fill this table from `summary.md`; no results are assumed here.
+Two full runs with the same dataset, settings and judge: GPT-6 Luna as generator (reasoning and verbosity
+medium), Claude Sonnet 5.5 as judge, 6 roles × 3 techniques × 2 runs = 36 question sets per run. Both runs passed
+calibration (app answer evaluator 8/8, question-set judge 8/8), had no API errors, and all 36 sets passed the
+automatic checks.
 
-| Technique | Relevance | Seniority fit | Answer quality | Explanation quality | Diversity | Auto pass rate | Avg tokens | Avg cost / row | Avg seconds / row |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| zero-shot (default) | — | — | — | — | — | — | — | — | — |
-| few-shot | — | — | — | — | — | — | — | — | — |
-| chain-of-thought | — | — | — | — | — | — | — | — | — |
+- **Before** (`20261210T122735888284Z`): the original explanation prompt.
+- **After** (`20261210T125254395014Z`): commit `ff14bb3`, the new explanation prompt.
+
+**Finding 1: explanations were the weak spot, and a prompt fix measurably improved them.**
+
+| Technique | Explanation quality before | after | Explanation length before | after |
+|---|---|---|---|---|
+| Zero-shot | 3.00 (3–3) | **3.92** (3–4) | 32 words | 63 words |
+| Few-shot | 3.25 (3–4) | **3.67** (3–4) | 33 words | 58 words |
+| Chain-of-thought | 3.33 (3–4) | **4.00** (4–4) | 30 words | 63 words |
+
+In the first run, every technique scored 4–5 on all criteria except explanation quality (about 3). The judge
+gave the same reason each time: explanations were brief and mostly restated the answer. The cause was a
+contradiction in the field description: "A deeper explanation…" followed by "Simplify the explanation as much as
+possible". The new description asks why the answer is right, what it shows the interviewer, one common mistake
+and a likely follow-up question; the few-shot examples were rewritten to match.
+
+**Verbosity-bias check.** LLM judges tend to reward longer text, and the new explanations are about twice as
+long. To check that the higher score reflects content: 177 of 180 new explanations name a common mistake and all
+180 name a follow-up question, and the judge's justifications cite that content ("identify what a strong answer
+shows, common mistakes, and follow-ups"). The judge also called them "somewhat formulaic", which is fair: every
+explanation now follows the same pattern.
+
+**Finding 2: the prompt techniques don't differ measurably with this model.**
+
+| Technique (after) | Relevance | Seniority fit | Answer quality | Explanation quality | Diversity | Generator tokens | Cost / row | Seconds / row |
+|---|---|---|---|---|---|---|---|---|
+| Zero-shot | 4.00 | 3.83 | 3.92 | 3.92 | 4.25 | 1,915 | $0.0123 | 15.8 |
+| Few-shot | 4.00 | 3.83 | 3.67 | 3.67 | 4.42 | 2,295 | $0.0120 | 15.4 |
+| Chain-of-thought | 4.00 | 4.00 | 3.67 | 4.00 | 4.33 | 2,272 | $0.0127 | 17.4 |
+
+Every difference between techniques (0.0–0.33) is smaller than the run-to-run variation of the same setup (up to
+1.0), in both runs. With a strong reasoning model, zero-shot is as good as few-shot and chain-of-thought here,
+while few-shot uses about 20% more generator tokens and chain-of-thought is slower.
+
+**Cost of the change:** about 7% more per run ($0.446 → $0.477 for 84 calls, including the judge), because of
+the longer explanations. Other criteria stayed within run-to-run variation.
+
+**Limitations:** 6 roles × 2 runs can show large effects (3 → 4) but not small ones; the judge is one model and
+may share blind spots with the generator; scores cluster at 3–4 (score compression).
 
 ---
 
@@ -477,20 +515,31 @@ Run the evaluation and fill this table from `summary.md`; no results are assumed
 
 **Optional tasks**
 
-| Task                                            | Status                                                                                                                   |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Easy 3 – Security constraints, LLM verification | ✅ See [Security](#security)                                                                                             |
-| Easy 4 – Difficulty levels                      | ✅ Through seniority level (Junior / Mid-Senior / Senior)                                                                |
-| Easy 5 – Concise vs detailed                    | ✅ Verbosity setting; comparison in [Findings 3](#3-comparing-settings)                                                  |
-| Easy 8 – Tune a model setting                   | ✅ Reasoning effort and verbosity; comparison in [Findings 3](#3-comparing-settings)                                     |
-| Medium 1 – Model settings as fields             | 🟡 Model, technique, reasoning, verbosity. Temperature isn't supported by the allowed models; max tokens not exposed yet |
-| Medium 2 – ≥ 2 structured JSON output formats   | ✅ Three schemas, plus reasoning variants                                                                                |
-| Medium 3 – Price of the prompt                  | 🟡 Cost per request and in total (from OpenRouter's `usage.cost`); pricing from the `/models` endpoint not used yet      |
-| Medium 4 – Own OpenRouter improvement           | ✅ `provider.require_parameters`: requests only go to providers that support every parameter sent                        |
-| Medium 7 – Choose from several LLMs             | ✅ GPT-6 Luna, GPT-6.1 Sol, Claude Sonnet 5.5                                                                            |
-| Medium 9 – Developer settings separate from UX  | ✅ AI settings collapsed in the sidebar, usage behind a switch                                                           |
+Maximum points need at least 2 Medium tasks and 1 Hard task: 4 Medium tasks and Hard 5 are done.
 
-<!-- TODO: update as more tasks are done -->
+| Task | Status | Details |
+|---|---|---|
+| **Hard 5** – Systematic evaluation, LLM-as-a-judge | ✅ | Dataset, 3 techniques × 2 runs, code checks, rubric judge with calibration; found and fixed a prompt weakness. See [Systematic evaluation](#systematic-evaluation) |
+| Easy 1 – LLM critique | 🟡 | Prompt-engineering review by Copilot, assessed finding by finding; usability and security reviews not done yet |
+| Easy 2 – Domain prompts | ⚪ | Not done |
+| Easy 3 – Security constraints, LLM verification | ✅ | LLM role check, escaped answers, data tags. Live tests: all 7 invalid or injection titles rejected, no prompt leak. See [Security](#security) |
+| Easy 4 – Difficulty levels | ✅ | Through the seniority level (Junior / Mid-Senior / Senior) |
+| Easy 5 – Concise vs detailed | ✅ | Short vs in-depth explanations measured: about 32 → 60 words, explanation quality about 3.2 → 3.9. See [Results](#results) |
+| Easy 6 – Interviewer guidelines | ⚪ | Not done |
+| Easy 7 – Interviewer personas | ⚪ | Not done |
+| Easy 8 – Tune a model setting | 🟡 | Reasoning effort and verbosity can be tuned in the app and in `evals/run_eval.py`; a measured comparison is still to do ([Findings 3](#3-comparing-settings)) |
+| Medium 1 – Model settings as fields | 🟡 | Model, technique, reasoning, verbosity. Temperature isn't supported by the allowed models; max tokens not exposed |
+| Medium 2 – ≥ 2 structured JSON output formats | ✅ | Three schemas, plus reasoning variants, plus the judge schema |
+| Medium 3 – Price of the prompt | 🟡 | Cost per request and in total (OpenRouter's `usage.cost`); `/models` pricing not used |
+| Medium 4 – Own OpenRouter improvement | ✅ | `provider.require_parameters`: requests only go to providers that support every parameter sent |
+| Medium 5 – Jailbreak experiment + Excel | ⚪ | Test cases exist in `tests/data/`; spreadsheet not done |
+| Medium 6 – Job description field | ⚪ | Not done |
+| Medium 7 – Choose from several LLMs | ✅ | GPT-6 Luna, GPT-6.1 Sol, Claude Sonnet 5.5 |
+| Medium 8 – Image generation | ⚪ | Not done |
+| Medium 9 – Developer settings separate from UX | ✅ | AI settings collapsed in the sidebar, usage behind a switch |
+| Hard 1–4 | ⚪ | Not done |
+
+✅ done · 🟡 partly done · ⚪ not done
 
 ---
 
