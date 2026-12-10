@@ -1,3 +1,5 @@
+import html
+
 def format_role(job_title, seniority):
   """One shared format for the role, used by the real request and by the few-shot examples."""
   return f"Job title: {job_title}\nSeniority level: {seniority}"
@@ -16,7 +18,7 @@ def format_candidate_answers(candidate_answers):
     f"Question {item['number']}: {item['question']}\n"
     f"<answer number=\"{item['number']}\">\n"
     # Remove a closing tag typed by the user, so they can't "close" the answer and add instructions.
-    f"{item['answer'].replace('</answer>', '')}\n"
+    f"{html.escape(item['answer'])}\n"
     "</answer>"
     for item in candidate_answers
   )
