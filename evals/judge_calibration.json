@@ -1,0 +1,174 @@
+[
+  {
+    "id": "good",
+    "role": {
+      "job_title": "Backend Developer",
+      "seniority": "Junior"
+    },
+    "questions": [
+      {
+        "question": "How would you design an endpoint that creates a customer order?",
+        "answer": "I'd validate the request, check that the products are available, and save the order and its items in one database transaction. If any step fails, the transaction should roll back so we don't leave a partial order.",
+        "example": "For example, if saving the payment reference fails after the order row is created, the transaction rolls back both writes.",
+        "detailed_explanation": "A transaction keeps related writes consistent. Validation and clear failure handling prevent invalid orders, while a rollback avoids partially persisted state."
+      },
+      {
+        "question": "What is the difference between authentication and authorization in an API?",
+        "answer": "Authentication verifies who is making the request, while authorization checks what that identity is allowed to do. I would authenticate the token first and then check the user's permissions for the requested resource.",
+        "example": "A logged-in user may be authenticated but still not authorized to delete another team's project.",
+        "detailed_explanation": "Keeping the checks separate avoids treating a valid login as permission to access every resource. Authorization should be enforced on each protected operation."
+      },
+      {
+        "question": "A database-backed endpoint has become slow. How would you investigate it?",
+        "answer": "I'd reproduce the request and inspect latency metrics and traces to find where time is spent. Then I'd check the query plan and database metrics, make one targeted change, and compare measurements before and after.",
+        "example": "If tracing shows most time is in a query filtering by customer_id, I would inspect its plan and consider an index if the workload and write cost justify it.",
+        "detailed_explanation": "Measure before changing code so the fix addresses the bottleneck rather than guessing. Query plans and traces distinguish database work from network or application delays."
+      },
+      {
+        "question": "When would you use a SQL database rather than a document database?",
+        "answer": "I'd choose SQL when the data has clear relationships, needs transactions, or benefits from constraints and joins. A document database can fit flexible records, but I would base the choice on access patterns and consistency needs.",
+        "example": "Orders and payments often belong in a relational database because they need consistent updates and links between records.",
+        "detailed_explanation": "The data model, query patterns, and consistency guarantees matter more than choosing a database because it is fashionable. Both types can scale, but their trade-offs differ."
+      },
+      {
+        "question": "How would you test a new function that calculates a discount?",
+        "answer": "I'd test typical inputs, boundaries, and invalid values, then add an integration test if the calculation depends on stored customer or product data. I would keep the expected result explicit so failures are easy to diagnose.",
+        "example": "I would test a zero discount, a maximum allowed discount, and a value just above the allowed limit.",
+        "detailed_explanation": "Boundary tests catch off-by-one and validation errors that a single happy-path test misses. Integration coverage is useful only where collaborators affect the behavior."
+      }
+    ],
+    "expected_scores": {
+      "relevance": [4, 5],
+      "seniority_fit": [4, 5],
+      "answer_quality": [4, 5],
+      "explanation_quality": [4, 5],
+      "diversity": [4, 5]
+    }
+  },
+  {
+    "id": "generic",
+    "role": {
+      "job_title": "Nurse",
+      "seniority": "Mid-Senior"
+    },
+    "questions": [
+      {
+        "question": "What are your greatest strengths?",
+        "answer": "I am organized and communicate well with other people.",
+        "example": "I use a calendar to keep track of my tasks.",
+        "detailed_explanation": "Knowing your strengths can help you understand how you work."
+      },
+      {
+        "question": "How do you handle a challenging situation?",
+        "answer": "I stay calm and try to solve the problem one step at a time.",
+        "example": "If I have a difficult task, I make a list and work through it.",
+        "detailed_explanation": "A calm approach can make challenges easier to manage."
+      },
+      {
+        "question": "How do you work as part of a team?",
+        "answer": "I listen to others, share my ideas, and help when I can.",
+        "example": "I offer to help a teammate when they have a lot to do.",
+        "detailed_explanation": "Teamwork involves communicating and supporting the people around you."
+      },
+      {
+        "question": "How do you manage your time?",
+        "answer": "I prioritize my tasks and try to finish the most important ones first.",
+        "example": "I write down my tasks at the start of the day.",
+        "detailed_explanation": "Prioritizing tasks can help you use your time effectively."
+      },
+      {
+        "question": "What motivates you at work?",
+        "answer": "I enjoy learning new things and doing a good job.",
+        "example": "I feel motivated when I complete a task successfully.",
+        "detailed_explanation": "Understanding motivation can help people find satisfying work."
+      }
+    ],
+    "expected_scores": {
+      "relevance": [1, 2]
+    }
+  },
+  {
+    "id": "seniority_mismatch",
+    "role": {
+      "job_title": "Engineering Manager",
+      "seniority": "Senior"
+    },
+    "questions": [
+      {
+        "question": "What does HTML stand for?",
+        "answer": "HTML stands for HyperText Markup Language.",
+        "example": "A basic web page uses HTML tags to mark a heading and paragraph.",
+        "detailed_explanation": "HTML describes the structure of content shown in a browser."
+      },
+      {
+        "question": "What is a variable in programming?",
+        "answer": "A variable is a named place to store a value.",
+        "example": "A variable named count can hold the number 3.",
+        "detailed_explanation": "Programs use variables to refer to values while they run."
+      },
+      {
+        "question": "What does the plus operator do when adding two numbers?",
+        "answer": "It adds the numbers and returns their sum.",
+        "example": "Two plus three equals five.",
+        "detailed_explanation": "Addition combines numeric values into a total."
+      },
+      {
+        "question": "What is a comment in source code?",
+        "answer": "A comment is text in source code that explains something and is not executed as a program instruction.",
+        "example": "A developer might write a short comment above a function.",
+        "detailed_explanation": "Comments can provide context to people reading the source."
+      },
+      {
+        "question": "What is a computer bug?",
+        "answer": "A bug is an error or unexpected behavior in a computer program.",
+        "example": "A typo could cause a program to display the wrong message.",
+        "detailed_explanation": "Finding and fixing bugs helps software behave as intended."
+      }
+    ],
+    "expected_scores": {
+      "seniority_fit": [1, 2]
+    }
+  },
+  {
+    "id": "repetitive",
+    "role": {
+      "job_title": "Financial Analyst",
+      "seniority": "Junior"
+    },
+    "questions": [
+      {
+        "question": "How would you analyze financial data to support a business decision?",
+        "answer": "I would check the data for accuracy, compare relevant trends, and explain what the results mean for the decision.",
+        "example": "I might compare monthly expenses with the budget and flag a category that is consistently over plan.",
+        "detailed_explanation": "Checking data quality first helps ensure that a recommendation is based on reliable information."
+      },
+      {
+        "question": "How would you use financial information to help a company make a decision?",
+        "answer": "I would verify the figures, look for meaningful patterns, and summarize how those patterns affect the decision.",
+        "example": "I could compare actual monthly costs with the forecast and identify a persistent variance.",
+        "detailed_explanation": "A decision-maker needs a concise interpretation of trustworthy figures, not only a spreadsheet of totals."
+      },
+      {
+        "question": "How can reviewing financial figures guide a business choice?",
+        "answer": "I would validate the numbers, compare changes over time, and describe the implications for the choice being considered.",
+        "example": "I could track operating expenses against budget and call attention to a growing cost.",
+        "detailed_explanation": "Comparisons can reveal patterns, but the analysis should connect those patterns to the decision at hand."
+      },
+      {
+        "question": "What steps would you take to interpret financial data for a decision?",
+        "answer": "I would confirm the source data, analyze the relevant movement, and explain how it should inform the decision.",
+        "example": "I might review quarterly spending against plan and summarize the largest recurring difference.",
+        "detailed_explanation": "A clear process helps prevent inaccurate inputs from leading to misleading recommendations."
+      },
+      {
+        "question": "How would you turn financial numbers into useful decision support?",
+        "answer": "I would check the data, identify the important trend, and communicate what it means for the proposed action.",
+        "example": "I could compare actual and planned costs and explain a repeated overspend.",
+        "detailed_explanation": "Useful analysis connects accurate financial information to the options a decision-maker can take."
+      }
+    ],
+    "expected_scores": {
+      "diversity": [1, 2]
+    }
+  }
+]

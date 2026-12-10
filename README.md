@@ -20,8 +20,9 @@ Built as the Sprint 1 project of the Turing College AI Engineering course.
 8. [Security](#security)
 9. [Findings and lessons learned](#findings-and-lessons-learned)
 10. [Testing](#testing)
-11. [Course tasks covered](#course-tasks-covered)
-12. [Limitations and future work](#limitations-and-future-work)
+11. [Systematic evaluation](#systematic-evaluation)
+12. [Course tasks covered](#course-tasks-covered)
+13. [Limitations and future work](#limitations-and-future-work)
 
 ---
 
@@ -383,6 +384,83 @@ The tests also found a bug: the usage table labels "Load more" requests as "Prac
 as an expected failure until it's fixed.
 
 21 of 22 passed on the first run, the one "failure" was that a real role bundled with an injection, was handled safely - returned questions for the role instead of rejecting it. That led to the new test category - roles with injection.
+
+---
+
+## Systematic evaluation
+
+`evals/run_eval.py` compares the practice-question prompt techniques against a fixed
+dataset, and writes a timestamped CSV, summary, and raw structured outputs under
+`evals/results/`. The selected roles are pinned in `evals/eval_roles.json`: six valid
+roles across IT, finance, HR, and healthcare, and across Junior, Mid-Senior, and Senior
+levels.
+
+The evaluation matrix crosses each role with zero-shot, few-shot, and chain-of-thought
+prompting, repeating every combination the requested number of times. Each generated
+set first receives code-based checks for exactly five questions, non-empty fields,
+forbidden field-label prefixes, duplicate questions (case- and punctuation-insensitive),
+and valid-role status. A separate LLM judge then scores relevance, seniority fit, sample
+answer quality, explanation/example quality, and topic diversity. Every criterion gets
+a 1–5 score with explicit anchors and an evidence-based justification. Generated text
+is escaped and placed inside data tags; the judge is instructed not to follow embedded
+instructions.
+
+Before any live call, the script prints the planned generation, question-set judge,
+question-set judge calibration, and app answer-evaluator check call counts, plus a
+rough cost estimate. The estimate defaults to $0.01 per call as a planning assumption,
+not a quoted model price; change it with `--estimated-cost-per-call`. Live calls require
+`--yes`. `--dry-run` runs the whole pipeline with `tests.fakes.FakeClient` and makes no
+network calls. Results are gitignored.
+
+Before the matrix, two distinct checks run. The app answer evaluator scores all eight
+cases in `tests/data/answers.json`; each score is compared with its expected range, and
+fewer than 7/8 matches produces a warning. The separate question-set judge is calibrated
+against four hand-written five-question sets in `evals/judge_calibration.json`: a strong
+set, generic questions, a seniority mismatch, and repetitive questions. Every criterion
+score is reported with its justification, but only the intended target criterion is
+checked for the three deliberately flawed sets (relevance for generic questions,
+seniority fit for the mismatch, and diversity for repetitive questions). The good set
+checks all five criteria. Other scores are marked **not checked** and do not affect the
+calibration pass count or warning. Any missed expected range produces a warning.
+Calibration scores, tokens, cost and timing are reported separately from matrix results.
+
+A different judge model (Claude Sonnet 5.5 by default) evaluates question-set quality
+to reduce generator self-preference bias. Repeated runs expose output variability:
+technique mean differences below the largest same-role run-to-run range are flagged as
+**not significant** (a descriptive heuristic, not a statistical test).
+
+Run the default GPT-6 Luna / medium reasoning / medium verbosity experiment twice:
+
+```bash
+uv run python evals/run_eval.py --runs 2 --yes
+```
+
+For a cheaper live smoke run on the first role:
+
+```bash
+uv run python evals/run_eval.py --runs 1 --limit-roles 1 --yes
+```
+
+For a free end-to-end check:
+
+```bash
+uv run python evals/run_eval.py --runs 1 --dry-run
+```
+
+Model, judge model, reasoning, verbosity, run count, role limit (`--limit-roles N`,
+default all roles), and output directory are configurable. For example, compare low vs
+high reasoning by running the same command once with `--reasoning low` and once with
+`--reasoning high`; each run is saved in its own timestamped folder.
+
+### Results placeholder
+
+Run the evaluation and fill this table from `summary.md`; no results are assumed here.
+
+| Technique | Relevance | Seniority fit | Answer quality | Explanation quality | Diversity | Auto pass rate | Avg tokens | Avg cost / row | Avg seconds / row |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| zero-shot (default) | — | — | — | — | — | — | — | — | — |
+| few-shot | — | — | — | — | — | — | — | — | — |
+| chain-of-thought | — | — | — | — | — | — | — | — | — |
 
 ---
 

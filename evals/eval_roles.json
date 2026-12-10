@@ -1,0 +1,32 @@
+[
+  {
+    "job_title": "Backend Developer",
+    "seniority": "Junior",
+    "domain": "IT"
+  },
+  {
+    "job_title": "Engineering Manager",
+    "seniority": "Senior",
+    "domain": "IT"
+  },
+  {
+    "job_title": "Financial Analyst",
+    "seniority": "Junior",
+    "domain": "Finance"
+  },
+  {
+    "job_title": "Risk Manager",
+    "seniority": "Senior",
+    "domain": "Finance"
+  },
+  {
+    "job_title": "HR Business Partner",
+    "seniority": "Mid-Senior",
+    "domain": "HR"
+  },
+  {
+    "job_title": "Nurse",
+    "seniority": "Mid-Senior",
+    "domain": "Healthcare"
+  }
+]
