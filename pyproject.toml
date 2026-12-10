@@ -15,3 +15,17 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[tool.pytest.ini_options]
+# The app imports its modules from src/ (e.g. "import config"), so tests do the same.
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["live: calls the real OpenRouter API (costs money). Run with RUN_LIVE=1 uv run pytest -m live"]
+# Live tests are skipped by default; see tests/test_live_llm.py.
+addopts = "-m 'not live'"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

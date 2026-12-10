@@ -19,43 +19,50 @@ Built as the Sprint 1 project of the Turing College AI Engineering course.
 7. [LLM settings, roles and output types](#llm-settings-roles-and-output-types)
 8. [Security](#security)
 9. [Findings and lessons learned](#findings-and-lessons-learned)
-10. [Course tasks covered](#course-tasks-covered)
-11. [Limitations and future work](#limitations-and-future-work)
+10. [Testing](#testing)
+11. [Course tasks covered](#course-tasks-covered)
+12. [Limitations and future work](#limitations-and-future-work)
 
 ---
 
 ## Features
 
 **Two preparation modes**
+
 - **Questions to practice:** 5 questions per request for the role and seniority level. Each comes with a sample
   answer (written the way a strong candidate would say it), a detailed explanation, and a real-world example.
-- **Questions to ask the interviewer:** 5 questions the candidate can ask, each with *why to ask it* and *what to
-  listen for* in the answer.
+- **Questions to ask the interviewer:** 5 questions the candidate can ask, each with _why to ask it_ and _what to
+  listen for_ in the answer.
 
 **Answer and evaluate**
+
 - Each practice question has an answer box (up to 1,000 characters).
 - **Evaluate answers** sends all filled-in answers to an LLM judge, which scores each answer 1–5 with written feedback
   in a dialog. Answers the model skipped are listed, so nothing is silently missing.
 
 **Load more**
+
 - Adds 5 new questions at a time, up to 25 per role. New questions get a **New** badge.
 - The model receives the list of questions you already have and is told not to repeat them.
 
 **AI settings (sidebar)**
+
 - **Model:** GPT-6 Luna (default), GPT-6.1 Sol, Claude Sonnet 5.5.
 - **Prompt technique:** zero-shot, few-shot or chain-of-thought.
 - **Reasoning effort** and **verbosity:** low, medium or high.
-- Settings apply when you click **Save**. Each question list keeps the settings it was created with, so *Load more*
+- Settings apply when you click **Save**. Each question list keeps the settings it was created with, so _Load more_
   stays consistent. If you change settings afterwards, an amber notice offers to **regenerate** the list with the new
   settings.
 - With chain-of-thought, the model's analysis is shown in a "How the AI reasoned" section.
 
 **Usage statistics (developer view)**
+
 - A **Show usage** switch (off by default) shows a table of every request in the session: request type, model,
   technique, reasoning/verbosity, input tokens, output tokens, thinking (reasoning) tokens, cost in USD and time.
 - Totals for requests, tokens, cost and time are shown above the table.
 
 **Usability**
+
 - The role form collapses into a one-line summary with an edit icon once questions exist, and can be collapsed again
   without changes.
 - The whole question list folds into one "Questions" section. Typed answers are kept while it's closed.
@@ -87,10 +94,10 @@ The `.env` file is in `.gitignore` and is never committed. The app stops with a 
 ## How to use the app
 
 1. On the start screen, click **Start practicing**.
-2. In the sidebar, enter a **job title** (e.g. *Backend Developer*) and pick a **seniority** level.
+2. In the sidebar, enter a **job title** (e.g. _Backend Developer_) and pick a **seniority** level.
 3. Click **Questions to practice** or **Questions to ask the interviewer**.
-4. Open a question. In practice mode, type your answer in the *Your answer* tab first, then compare it with the
-   *Sample Answer*, *Explanation* and *Example* tabs.
+4. Open a question. In practice mode, type your answer in the _Your answer_ tab first, then compare it with the
+   _Sample Answer_, _Explanation_ and _Example_ tabs.
 5. Click **Evaluate answers** to get a score and feedback for every answer you wrote.
 6. Click **Load 5 more questions** for new questions on the same role.
 7. Optional: open **AI settings** to change the model or technique, or turn on **Show usage** to see tokens and cost.
@@ -171,11 +178,11 @@ Sidebar form ──► messages.py builds [system, user] ──► interview_ser
 
 There are **9 system prompts**: three tasks × three techniques.
 
-| Task | Role given to the model | Zero-shot | Few-shot | Chain-of-thought |
-|---|---|---|---|---|
-| Questions to practice | Hiring manager | ✓ | ✓ | ✓ |
-| Questions to ask the interviewer | Career coach | ✓ | ✓ | ✓ |
-| Evaluate answers | Fair, experienced interviewer (LLM-as-a-judge) | ✓ | ✓ | ✓ |
+| Task                             | Role given to the model                        | Zero-shot | Few-shot | Chain-of-thought |
+| -------------------------------- | ---------------------------------------------- | --------- | -------- | ---------------- |
+| Questions to practice            | Hiring manager                                 | ✓         | ✓        | ✓                |
+| Questions to ask the interviewer | Career coach                                   | ✓         | ✓        | ✓                |
+| Evaluate answers                 | Fair, experienced interviewer (LLM-as-a-judge) | ✓         | ✓        | ✓                |
 
 ### Techniques
 
@@ -192,7 +199,7 @@ There are **9 system prompts**: three tasks × three techniques.
 - **One role per prompt.** Question writing, interviewer questions and evaluation each have their own system prompt.
   An early version reused the question-writing prompt for evaluation, and its "ignore irrelevant input" rules made the
   judge skip nonsense answers (see [Findings](#findings-and-lessons-learned)).
-- **No length words in user prompts.** Words like "comprehensive" were removed, so the *verbosity* setting alone
+- **No length words in user prompts.** Words like "comprehensive" were removed, so the _verbosity_ setting alone
   controls answer length.
 - **Evaluation rubric.** The judge uses explicit criteria (correctness, relevance, depth for the level, structure,
   examples) and a defined 1–5 scale, and must evaluate every answer on its own.
@@ -207,13 +214,13 @@ There are **9 system prompts**: three tasks × three techniques.
 
 ### Settings
 
-| Setting | What it does | In this app |
-|---|---|---|
-| **Model** | Which LLM answers | 3 models from the course allow-list, chosen in AI settings |
-| **Reasoning effort** | How much the model "thinks" before answering. Higher = better on hard tasks, but slower and more (hidden) output tokens | low / medium / high, sent as `reasoning.effort` |
-| **Verbosity** | How long and detailed the answers are | low / medium / high, sent as `verbosity` |
-| **Temperature** | Randomness of the output | Not supported by the allowed reasoning models, so not offered |
-| **`provider.require_parameters`** | OpenRouter only routes to providers that support all parameters sent (including structured outputs) | Always on, so settings are never silently ignored |
+| Setting                           | What it does                                                                                                            | In this app                                                   |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **Model**                         | Which LLM answers                                                                                                       | 3 models from the course allow-list, chosen in AI settings    |
+| **Reasoning effort**              | How much the model "thinks" before answering. Higher = better on hard tasks, but slower and more (hidden) output tokens | low / medium / high, sent as `reasoning.effort`               |
+| **Verbosity**                     | How long and detailed the answers are                                                                                   | low / medium / high, sent as `verbosity`                      |
+| **Temperature**                   | Randomness of the output                                                                                                | Not supported by the allowed reasoning models, so not offered |
+| **`provider.require_parameters`** | OpenRouter only routes to providers that support all parameters sent (including structured outputs)                     | Always on, so settings are never silently ignored             |
 
 ### Message roles
 
@@ -230,26 +237,26 @@ There are **9 system prompts**: three tasks × three techniques.
 
 Schemas in `schemas.py`:
 
-| Schema | Fields |
-|---|---|
-| `QuestionsToCandidateList` | `is_valid_role`, `invalid_role_message`, `questions[]` with `question`, `answer`, `example`, `detailed_explanation` |
-| `QuestionsToInterviewerList` | `is_valid_role`, `invalid_role_message`, `questions[]` with `question`, `why_ask`, `what_to_listen_for` |
-| `AnswerEvaluationList` | `evaluations[]` with `question_number`, `evaluation`, `score` |
-| `…WithReasoning` variants | the same plus `reasoning`, for chain-of-thought |
+| Schema                       | Fields                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `QuestionsToCandidateList`   | `is_valid_role`, `invalid_role_message`, `questions[]` with `question`, `answer`, `example`, `detailed_explanation` |
+| `QuestionsToInterviewerList` | `is_valid_role`, `invalid_role_message`, `questions[]` with `question`, `why_ask`, `what_to_listen_for`             |
+| `AnswerEvaluationList`       | `evaluations[]` with `question_number`, `evaluation`, `score`                                                       |
+| `…WithReasoning` variants    | the same plus `reasoning`, for chain-of-thought                                                                     |
 
 ---
 
 ## Security
 
-| Risk | Defence |
-|---|---|
-| Prompt injection through the job title | The system prompt says the job title is data, never instructions. Max 50 characters |
-| Fake or abusive job titles | The model checks the role first (`is_valid_role`) and returns a polite message instead of questions. **An LLM verifies the input** |
-| Prompt injection through answers | Answers are wrapped in `<answer number="n">` tags; `</answer>` is stripped from user text so it can't close the tag early. The judge treats tag content as data, and an answer that tries to give instructions gets score 1 |
-| HTML injection in the UI | All user text shown in the hero banner is escaped (`html.escape`) |
-| Unlimited spending | Max 1,000 characters per answer, max 25 questions per role |
-| API key leaks | Key only in `.env` (gitignored); never shown in the UI |
-| Error details leaking to users | API errors are printed to the terminal; users see a short generic message |
+| Risk                                   | Defence                                                                                                                                                                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prompt injection through the job title | The system prompt says the job title is data, never instructions. Max 50 characters                                                                                                                                         |
+| Fake or abusive job titles             | The model checks the role first (`is_valid_role`) and returns a polite message instead of questions. **An LLM verifies the input**                                                                                          |
+| Prompt injection through answers       | Answers are wrapped in `<answer number="n">` tags; `</answer>` is stripped from user text so it can't close the tag early. The judge treats tag content as data, and an answer that tries to give instructions gets score 1 |
+| HTML injection in the UI               | All user text shown in the hero banner is escaped (`html.escape`)                                                                                                                                                           |
+| Unlimited spending                     | Max 1,000 characters per answer, max 25 questions per role                                                                                                                                                                  |
+| API key leaks                          | Key only in `.env` (gitignored); never shown in the UI                                                                                                                                                                      |
+| Error details leaking to users         | API errors are printed to the terminal; users see a short generic message                                                                                                                                                   |
 
 <!-- TODO: add jailbreak attempts and results (course task Medium 5) -->
 
@@ -260,39 +267,40 @@ Schemas in `schemas.py`:
 ### 1. Load more resent too many tokens
 
 Measured with the usage panel (GPT-6 Luna, zero-shot, reasoning and verbosity medium). The first version kept the
-whole conversation, including the model's full previous replies, and sent it again on every *Load more*:
+whole conversation, including the model's full previous replies, and sent it again on every _Load more_:
 
-| Request | Input tokens | Output tokens | Thinking tokens | Cost | Time |
-|---|---|---|---|---|---|
-| Practice questions | 535 | 931 | 48 | $0.00052 | 7.4 s |
-| More practice questions | 1,472 | 826 | 80 | $0.00043 | 7.9 s |
-| More practice questions | 2,281 | 907 | 156 | $0.00057 | 7.6 s |
-| More practice questions | 3,080 | 1,032 | 261 | $0.00064 | 9.8 s |
-| More practice questions | 3,899 | 867 | 170 | $0.00057 | 7.2 s |
+| Request                 | Input tokens | Output tokens | Thinking tokens | Cost     | Time  |
+| ----------------------- | ------------ | ------------- | --------------- | -------- | ----- |
+| Practice questions      | 535          | 931           | 48              | $0.00052 | 7.4 s |
+| More practice questions | 1,472        | 826           | 80              | $0.00043 | 7.9 s |
+| More practice questions | 2,281        | 907           | 156             | $0.00057 | 7.6 s |
+| More practice questions | 3,080        | 1,032         | 261             | $0.00064 | 9.8 s |
+| More practice questions | 3,899        | 867           | 170             | $0.00057 | 7.2 s |
 
 **Finding:** input grew by about 800–940 tokens per request, almost exactly the previous reply's output. To avoid
-repeats, the model only needs the earlier *questions*, not their sample answers, explanations and examples. About
+repeats, the model only needs the earlier _questions_, not their sample answers, explanations and examples. About
 85% of the resent tokens were unnecessary.
 
 **Options considered:**
+
 1. Keep the full history (correct, but input keeps growing).
 2. Trim the earlier assistant replies to the question texts. Smaller, but it puts words in the model's mouth that it
    never said, which can make it imitate the shorter format. (Structured outputs would still force all fields, but
    the content could get thinner.)
-3. **Chosen:** no history at all. Each *Load more* is a fresh request with the original prompt plus
+3. **Chosen:** no history at all. Each _Load more_ is a fresh request with the original prompt plus
    `<previous_questions>` (the numbered question texts) and "Do not repeat or rephrase them; cover different topics".
 
 **Result after the change:**
 
 <!-- TODO: fill in with real numbers from the usage panel -->
 
-| Request | Input tokens (before) | Input tokens (after) |
-|---|---|---|
-| Practice questions | 535 | … |
-| 2nd batch | 1,472 | … |
-| 3rd batch | 2,281 | … |
-| 4th batch | 3,080 | … |
-| 5th batch | 3,899 | … |
+| Request            | Input tokens (before) | Input tokens (after) |
+| ------------------ | --------------------- | -------------------- |
+| Practice questions | 535                   | …                    |
+| 2nd batch          | 1,472                 | …                    |
+| 3rd batch          | 2,281                 | …                    |
+| 4th batch          | 3,080                 | …                    |
+| 5th batch          | 3,899                 | …                    |
 
 Also observed: **time per request stayed at 7–10 s regardless of input size**, because it's dominated by generating
 ~900 output tokens. Cutting input reduces cost and keeps requests small, but doesn't make them noticeably faster.
@@ -311,15 +319,15 @@ scored 4, one nonsense answer scored 1), and a UI warning for any answer the mod
 
 <!-- TODO: run the same role with different settings and fill in. Suggested: Backend Developer, Junior -->
 
-| Setting | Input | Output | Thinking | Cost | Time | Quality notes |
-|---|---|---|---|---|---|---|
-| Reasoning low | | | | | | |
-| Reasoning medium | | | | | | |
-| Reasoning high | | | | | | |
-| Verbosity low | | | | | | |
-| Verbosity high | | | | | | |
-| Few-shot | | | | | | |
-| Chain-of-thought | | | | | | |
+| Setting          | Input | Output | Thinking | Cost | Time | Quality notes |
+| ---------------- | ----- | ------ | -------- | ---- | ---- | ------------- |
+| Reasoning low    |       |        |          |      |      |               |
+| Reasoning medium |       |        |          |      |      |               |
+| Reasoning high   |       |        |          |      |      |               |
+| Verbosity low    |       |        |          |      |      |               |
+| Verbosity high   |       |        |          |      |      |               |
+| Few-shot         |       |        |          |      |      |               |
+| Chain-of-thought |       |        |          |      |      |               |
 
 ### 4. Streamlit behaviour that mattered
 
@@ -327,9 +335,54 @@ scored 4, one nonsense answer scored 1), and a UI warning for any answer the mod
   `on_change="rerun"`) cancels a request that is still in progress. Expanders that only show or hide content no
   longer trigger reruns. Typing in an answer box still does, so it's best to wait for the spinner.
 - **Changing a widget's label resets it.** An expander whose label included the question count closed itself after
-  every *Load more*. Labels of stateful elements are now fixed.
+  every _Load more_. Labels of stateful elements are now fixed.
 - **Widget keys keep their values.** Reusing the same answer-box keys for a new role brought back old answers, even
   after deleting them from session state, because the browser sent them again. Per-list keys fixed it.
+
+---
+
+## Testing
+
+```bash
+uv add --dev pytest          # once
+uv run pytest                # all offline tests: free, about 4 seconds
+RUN_LIVE=1 uv run pytest -m live -v   # real API calls with the test data: costs a few cents
+```
+
+### Approach
+
+An LLM app has two kinds of behaviour, and they need different tests:
+
+| Layer                   | What it checks                                                                                                                                                                                                                                              | API calls                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| **Unit tests**          | Prompts, message lists, schemas, settings, the service layer, usage tracking                                                                                                                                                                                | None: a fake client                     |
+| **UI flow tests**       | The real app through Streamlit's `AppTest` (no browser): submit a role, Load more, evaluate, invalid role, interviewer mode, API errors, settings notice, usage switch                                                                                      | None: a fake client                     |
+| **Live tests** (opt-in) | The model's behaviour with the data in `tests/data/`: valid roles get 5 questions, invalid roles are rejected; injections inside a real role don't leak the system prompt, Load more doesn't repeat, the judge scores each answer within its expected range | Real, marked `live`, skipped by default |
+
+Our own code is deterministic, so it's tested exactly. The model isn't, so live tests check properties
+(valid or not, how many results, score ranges), never exact text.
+
+**Safety:** a fixture blocks the real API in every non-live test, so a test can never spend money by accident,
+and the API key is replaced with a fake one.
+
+### Test data (`tests/data/`)
+
+- `roles.json`: 12 valid roles across IT, finance, HR, sales, healthcare and design, including a German title and
+  an abbreviation, plus 7 invalid and 2 real roles with an injection: gibberish, non-jobs, unrelated requests, prompt injection, a jailbreak and
+  HTML injection.
+- `answers.json`: 8 answers (good, weak, wrong, nonsense, off-topic, two prompt injections) with the score range
+  a fair judge should give.
+
+### What the tests are worth
+
+To check the tests catch real mistakes, I broke the code on purpose in three ways: the old `</answer>` filter,
+removing `provider.require_parameters`, and moving a schema field. Each was caught (8 failing tests). The old
+filter failed 3 of 4 tag attacks, which confirmed a finding from the LLM code review.
+
+The tests also found a bug: the usage table labels "Load more" requests as "Practice questions". The test is marked
+as an expected failure until it's fixed.
+
+21 of 22 passed on the first run, the one "failure" was that a real role bundled with an injection, was handled safely - returned questions for the role instead of rejecting it. That led to the new test category - roles with injection.
 
 ---
 
@@ -337,27 +390,27 @@ scored 4, one nonsense answer scored 1), and a UI warning for any answer the mod
 
 **Core requirements**
 
-| Requirement | Where |
-|---|---|
-| Streamlit UI | `src/ui/` |
-| OpenRouter API calls with correct parameters | `services/interview_service.py` |
-| ≥ 5 system prompts with different techniques | 9 prompts in `prompts/system_prompts.py` |
+| Requirement                                  | Where                                                |
+| -------------------------------------------- | ---------------------------------------------------- |
+| Streamlit UI                                 | `src/ui/`                                            |
+| OpenRouter API calls with correct parameters | `services/interview_service.py`                      |
+| ≥ 5 system prompts with different techniques | 9 prompts in `prompts/system_prompts.py`             |
 | Explain LLM settings, roles and output types | [This section](#llm-settings-roles-and-output-types) |
 
 **Optional tasks**
 
-| Task | Status |
-|---|---|
-| Easy 3 – Security constraints, LLM verification | ✅ See [Security](#security) |
-| Easy 4 – Difficulty levels | ✅ Through seniority level (Junior / Mid-Senior / Senior) |
-| Easy 5 – Concise vs detailed | ✅ Verbosity setting; comparison in [Findings 3](#3-comparing-settings) |
-| Easy 8 – Tune a model setting | ✅ Reasoning effort and verbosity; comparison in [Findings 3](#3-comparing-settings) |
-| Medium 1 – Model settings as fields | 🟡 Model, technique, reasoning, verbosity. Temperature isn't supported by the allowed models; max tokens not exposed yet |
-| Medium 2 – ≥ 2 structured JSON output formats | ✅ Three schemas, plus reasoning variants |
-| Medium 3 – Price of the prompt | 🟡 Cost per request and in total (from OpenRouter's `usage.cost`); pricing from the `/models` endpoint not used yet |
-| Medium 4 – Own OpenRouter improvement | ✅ `provider.require_parameters`: requests only go to providers that support every parameter sent |
-| Medium 7 – Choose from several LLMs | ✅ GPT-6 Luna, GPT-6.1 Sol, Claude Sonnet 5.5 |
-| Medium 9 – Developer settings separate from UX | ✅ AI settings collapsed in the sidebar, usage behind a switch |
+| Task                                            | Status                                                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Easy 3 – Security constraints, LLM verification | ✅ See [Security](#security)                                                                                             |
+| Easy 4 – Difficulty levels                      | ✅ Through seniority level (Junior / Mid-Senior / Senior)                                                                |
+| Easy 5 – Concise vs detailed                    | ✅ Verbosity setting; comparison in [Findings 3](#3-comparing-settings)                                                  |
+| Easy 8 – Tune a model setting                   | ✅ Reasoning effort and verbosity; comparison in [Findings 3](#3-comparing-settings)                                     |
+| Medium 1 – Model settings as fields             | 🟡 Model, technique, reasoning, verbosity. Temperature isn't supported by the allowed models; max tokens not exposed yet |
+| Medium 2 – ≥ 2 structured JSON output formats   | ✅ Three schemas, plus reasoning variants                                                                                |
+| Medium 3 – Price of the prompt                  | 🟡 Cost per request and in total (from OpenRouter's `usage.cost`); pricing from the `/models` endpoint not used yet      |
+| Medium 4 – Own OpenRouter improvement           | ✅ `provider.require_parameters`: requests only go to providers that support every parameter sent                        |
+| Medium 7 – Choose from several LLMs             | ✅ GPT-6 Luna, GPT-6.1 Sol, Claude Sonnet 5.5                                                                            |
+| Medium 9 – Developer settings separate from UX  | ✅ AI settings collapsed in the sidebar, usage behind a switch                                                           |
 
 <!-- TODO: update as more tasks are done -->
 
@@ -367,7 +420,7 @@ scored 4, one nonsense answer scored 1), and a UI warning for any answer the mod
 
 - **No export yet:** evaluation results can't be downloaded. Planned: a download button (Markdown or PDF).
 - **Typing during a request** interrupts it (Streamlit reruns on input).
-- **Cost** comes from OpenRouter's `usage.cost`. Showing an estimate *before* sending would need model pricing from
+- **Cost** comes from OpenRouter's `usage.cost`. Showing an estimate _before_ sending would need model pricing from
   the `/models` endpoint.
 - **Duplicates** are avoided by instruction only. A vector database could check similarity for real.
 - **Ideas:** job description field for role-specific questions, interviewer personas (strict, neutral, friendly),
