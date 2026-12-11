@@ -1,7 +1,11 @@
 from typing import TypedDict
 
 from prompts import system_prompts
-from prompts.user_prompts import format_previous_questions, build_evaluate_candidate_answers_prompt, build_interview_questions_prompt, build_questions_to_interviewer_prompt
+from prompts.user_prompts import (
+  format_previous_questions, build_evaluate_candidate_answers_prompt,
+  build_interview_questions_prompt, build_questions_to_interviewer_prompt,
+  build_mock_interview_start_prompt, format_candidate_reply,
+)
 
 class ChatMessage(TypedDict):
   """One message in the conversation sent to the model."""
@@ -21,6 +25,11 @@ SYSTEM_COACH_ROLE_PROMPT_CHAIN_OF_THOUGHT = system_prompts.SYSTEM_QUESTIONS_TO_I
 SYSTEM_EVALUATOR_PROMPT = system_prompts.SYSTEM_EVALUATE_ANSWERS_PROMPT
 SYSTEM_EVALUATOR_PROMPT_FEW_SHOT = system_prompts.SYSTEM_EVALUATE_ANSWERS_PROMPT_FEW_SHOT
 SYSTEM_EVALUATOR_PROMPT_CHAIN_OF_THOUGHT = system_prompts.SYSTEM_EVALUATE_ANSWERS_PROMPT_CHAIN_OF_THOUGHT
+
+# Mock Interview: Simulates interview like conversation
+SYSTEM_MOCK_INTERVIEWER_ROLE_PROMPT = system_prompts.SYSTEM_MOCK_INTERVIEW_PROMPT
+SYSTEM_MOCK_INTERVIEWER_ROLE_PROMPT_FEW_SHOT = system_prompts.SYSTEM_MOCK_INTERVIEW_PROMPT_FEW_SHOT
+SYSTEM_MOCK_INTERVIEWER_ROLE_PROMPT_CHAIN_OF_THOUGHT = system_prompts.SYSTEM_MOCK_INTERVIEW_PROMPT_CHAIN_OF_THOUGHT
 
 def build_practice_question_messages(job_title, seniority, prompt_type) -> list[ChatMessage]:
   if prompt_type == "few_shot":
@@ -99,3 +108,29 @@ def build_evaluation_messages_chain_of_thought(job_title, seniority, answers) ->
     {"role": "system", "content": SYSTEM_EVALUATOR_PROMPT_CHAIN_OF_THOUGHT},
     {"role": "user", "content": build_evaluate_candidate_answers_prompt(job_title, seniority, answers)},
   ]
+
+MOCK_INTERVIEW_SYSTEM_PROMPTS = {
+  "few_shot": SYSTEM_MOCK_INTERVIEWER_ROLE_PROMPT_FEW_SHOT,
+  "chain_of_thought": SYSTEM_MOCK_INTERVIEWER_ROLE_PROMPT_CHAIN_OF_THOUGHT,
+}
+
+def build_mock_interview_messages(job_title, seniority, prompt_type, transcript) -> list[ChatMessage]:
+  """The whole interview so far as a real chat, because the API has no memory between requests:
+  the interviewer's turns as "assistant" messages, the candidate's answers as "user" messages.
+
+  transcript: [{"role": "interviewer" | "candidate", "text": str, "local": bool}, ...]
+  Turns marked "local" were written by the app (e.g. the closing message), not the model, so they're not sent.
+  """
+  system_prompt = MOCK_INTERVIEW_SYSTEM_PROMPTS.get(prompt_type, SYSTEM_MOCK_INTERVIEWER_ROLE_PROMPT)
+  messages = [
+    {"role": "system", "content": system_prompt},
+    {"role": "user", "content": build_mock_interview_start_prompt(job_title, seniority)},
+  ]
+  for turn in transcript:
+    if turn.get("local"):
+      continue
+    if turn["role"] == "interviewer":
+      messages.append({"role": "assistant", "content": turn["text"]})
+    else:
+      messages.append({"role": "user", "content": format_candidate_reply(turn["text"])})
+  return messages

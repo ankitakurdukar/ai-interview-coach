@@ -47,3 +47,16 @@ class AnswerEvaluationList(BaseModel):
 class AnswerEvaluationListWithReasoning(BaseModel):
   reasoning: str = Field(description=field_descriptions.EVALUATION_REASONING_FORMAT)
   evaluations: list[AnswerEvaluation]
+
+
+
+# ---------- Mock interview: one interviewer turn per request ----------
+# The role check comes first, like in the question lists; it only matters on the first turn.
+
+class MockInterviewTurn(RoleCheck):
+  message: str = Field(description=field_descriptions.INTERVIEWER_MESSAGE_FORMAT)
+
+# Chain-of-thought version: the interviewer's private notes come first, then the message.
+class MockInterviewTurnWithReasoning(RoleCheck):
+  reasoning: str = Field(description=field_descriptions.INTERVIEW_REASONING_FORMAT)
+  message: str = Field(description=field_descriptions.INTERVIEWER_MESSAGE_FORMAT)

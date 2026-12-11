@@ -57,3 +57,13 @@ INVALID_ROLE_MESSAGE_FORMAT = (
   "Only when is_valid_role is false: a short, polite message to the user saying you can only prepare "
   "questions for real job titles. Otherwise an empty string."
 )
+
+INTERVIEWER_MESSAGE_FORMAT = (
+  "What you say to the candidate in this turn: at most one short reaction to their last answer, then exactly "
+  "one question. No labels such as 'Interviewer:' or 'Question:', no scores and no sample answers."
+)
+
+INTERVIEW_REASONING_FORMAT = (
+  "Your private notes before this turn: what the last answer showed, which skills for this role and level "
+  "are not covered yet, and why you chose the next question. A few short sentences; the candidate never sees this."
+)

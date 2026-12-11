@@ -21,9 +21,12 @@ def render_home_page():
       st.rerun()
 
   with col2.container(border=True, height="stretch"):
-    st.markdown("#### :material/description: Job description analyzer")
-    st.write("Compare your CV with a job description and see where you fit and what to prepare.")
-    st.badge("Coming soon", icon=":material/schedule:", color="gray")
+    st.markdown("#### :material/description: AI Mock Interview Simulation")
+    st.write("An AI Interviewer asks one question at a time and you answer, then you get an evaluation at the end")
+    if st.button("Start mock interview", key="start_mock_interview", type="primary", icon=":material/arrow_forward:",
+                  use_container_width=True):       
+      st.session_state.selected_function = "mock_interview"
+      st.rerun()
 
   st.write("")
   st.markdown("#### How it works")

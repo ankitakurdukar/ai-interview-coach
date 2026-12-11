@@ -2,6 +2,7 @@ import streamlit as st
 import config
 from ui.home_page import render_home_page
 from ui.questions_page import render_questions_page
+from ui.mock_interview import render_mock_interview_page
 from ui.theme import PAGE_CSS
 
 st.set_page_config(page_title="Interview Prep", page_icon="🎯", layout="centered")
@@ -22,3 +23,8 @@ if st.session_state.selected_function == "interview_questions":
     st.session_state.selected_function = None
     st.rerun()
   render_questions_page()
+elif st.session_state.selected_function == "mock_interview":
+  if st.button("Back to start", key="go_to_main_menu", type="tertiary", icon=":material/arrow_back:"):
+    st.session_state.selected_function = None
+    st.rerun()
+  render_mock_interview_page()

@@ -66,6 +66,9 @@ class FakeClient:
     if "evaluations" in fields:
       data["evaluations"] = [AnswerEvaluation(question_number=n, evaluation=f"Feedback {n}.", score=3)
                              for n in _numbers_to_evaluate(messages)]
+    if "message" in fields:  # mock interview: one interviewer turn
+      self._question_counter += 1
+      data["message"] = f"Interview question {self._question_counter}?"
     if "questions" in fields:
       item_schema = fields["questions"].annotation.__args__[0]
       make = make_interviewer_question if item_schema is QuestionToInterviewer else make_practice_question

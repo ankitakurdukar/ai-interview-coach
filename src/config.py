@@ -11,3 +11,4 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 
 MAX_QUESTIONS = 25
+MAX_INTERVIEW_QUESTIONS = 6  # questions per mock interview

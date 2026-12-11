@@ -2,7 +2,10 @@ import html
 
 def format_role(job_title, seniority):
   """One shared format for the role, used by the real request and by the few-shot examples."""
-  return f"Job title: {job_title}\nSeniority level: {seniority}"
+  return (
+    "Here is a job role and seniority level of the role - "
+    f"Job title: {job_title}\nSeniority level: {seniority}"
+  )
 
 def build_interview_questions_prompt(job_title, seniority):
   # No length words like "comprehensive" here: the verbosity setting controls answer length.
@@ -10,6 +13,17 @@ def build_interview_questions_prompt(job_title, seniority):
     f"{format_role(job_title, seniority)}\n"
     "Generate 5 interview questions for me to practice, with sample answers."
   )
+
+def build_mock_interview_start_prompt(job_title, seniority):
+  """The first user message of a mock interview. The conversation then continues as chat messages."""
+  return (
+    f"{format_role(job_title, seniority)}\n"
+    "Start the mock interview: welcome me briefly and ask your first question."
+  )
+
+def format_candidate_reply(text):
+  """A candidate's answer in the mock interview, escaped and inside <answer> tags (data, not instructions)."""
+  return f"<answer>\n{html.escape(text)}\n</answer>"
 
 def format_candidate_answers(candidate_answers):
   """Numbered question/answer pairs. Each answer sits inside <answer> tags, so the model can tell
