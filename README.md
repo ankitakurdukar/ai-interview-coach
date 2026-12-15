@@ -6,6 +6,15 @@ your own answers. It calls LLMs through the [OpenRouter](https://openrouter.ai) 
 
 Built as the Sprint 1 project of the Turing College AI Engineering course.
 
+## At a glance
+
+- **What it does:** practice questions with sample answers for any role and level, plus LLM-scored feedback on your own answers.
+- **Measured prompt improvement:** an LLM-as-a-judge evaluation (6 roles × 3 prompt techniques × 2 runs) found explanations were the weak spot. After fixing a contradiction in the prompt, explanation quality rose from 3.0–3.3 to 3.7–4.0 out of 5. See [Results](#results).
+- **Trustworthy evaluation:** the judge is a different model from the generator, and was calibrated on hand-written good and bad sets before use (8/8 matched).
+- **Guardrails:** defences against prompt injection through job titles and answers, input limits, structured JSON outputs, and a pytest suite with fakes for offline runs.
+
+<!-- Add a screenshot of the questions page here: ![Questions page](docs/screenshot.png) -->
+
 ---
 
 ## Contents
