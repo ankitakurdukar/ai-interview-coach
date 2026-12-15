@@ -8,7 +8,7 @@ Built as the Sprint 1 project of the Turing College AI Engineering course.
 
 ## At a glance
 
-- **What it does:** practice questions with sample answers for any role and level, plus LLM-scored feedback on your own answers.
+- **What it does:** practice questions with sample answers for any role and level, a live mock interview where the LLM plays the interviewer, and LLM-scored feedback on your answers.
 - **Measured prompt improvement:** an LLM-as-a-judge evaluation (6 roles × 3 prompt techniques × 2 runs) found explanations were the weak spot. After fixing a contradiction in the prompt, explanation quality rose from 3.0–3.3 to 3.7–4.0 out of 5. See [Results](#results).
 - **Trustworthy evaluation:** the judge is a different model from the generator, and was calibrated on hand-written good and bad sets before use (8/8 matched).
 - **Guardrails:** defences against prompt injection through job titles and answers, input limits, structured JSON outputs, and a pytest suite with fakes for offline runs.
@@ -37,12 +37,15 @@ Built as the Sprint 1 project of the Turing College AI Engineering course.
 
 ## Features
 
-**Two preparation modes**
+**Three preparation modes**
 
 - **Questions to practice:** 5 questions per request for the role and seniority level. Each comes with a sample
   answer (written the way a strong candidate would say it), a detailed explanation, and a real-world example.
 - **Questions to ask the interviewer:** 5 questions the candidate can ask, each with _why to ask it_ and _what to
   listen for_ in the answer.
+- **Mock interview:** a chat where the LLM plays a fair interviewer for the role and level. It asks one question per
+  turn, adapts follow-up questions to your answers, and stops after 6 questions. **End interview & get feedback**
+  then scores every answer 1–5. Your answers are treated as data, so they can't change the interviewer's role.
 
 **Answer and evaluate**
 
@@ -560,4 +563,4 @@ Maximum points need at least 2 Medium tasks and 1 Hard task: 4 Medium tasks and 
   the `/models` endpoint.
 - **Duplicates** are avoided by instruction only. A vector database could check similarity for real.
 - **Ideas:** job description field for role-specific questions, interviewer personas (strict, neutral, friendly),
-  a mock interview chat, domain-specific prompts (IT, finance, HR), systematic prompt evaluation with a test set.
+  domain-specific prompts (IT, finance, HR), and a systematic evaluation of the mock interviewer.
