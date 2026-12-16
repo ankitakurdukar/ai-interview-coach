@@ -282,7 +282,7 @@ wheels = [
 ]
 
 [[package]]
-name = "interview-preparation"
+name = "ai-interview-coach"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

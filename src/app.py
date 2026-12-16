@@ -5,7 +5,7 @@ from ui.questions_page import render_questions_page
 from ui.mock_interview import render_mock_interview_page
 from ui.theme import PAGE_CSS
 
-st.set_page_config(page_title="Interview Prep", page_icon="🎯", layout="centered")
+st.set_page_config(page_title="AI Interview Coach", page_icon="🎯", layout="centered")
 st.html(PAGE_CSS)
 
 if not config.OPENROUTER_API_KEY:

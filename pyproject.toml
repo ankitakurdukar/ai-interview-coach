@@ -1,5 +1,5 @@
 [project]
-name = "interview-preparation"
+name = "ai-interview-coach"
 version = "0.1.0"
 description = "An app meant to help the user be prepared for an interview"
 readme = "README.md"
